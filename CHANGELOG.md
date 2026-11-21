@@ -7,6 +7,9 @@ Released in lockstep with the Waffle Commons umbrella tag.
 
 ## [Unreleased]
 
+### Added
+- `Queue\QueueDispatcherInterface::QUEUE_NAME_PATTERN`: the portable queue name (letters, digits, `.`, `_` and `-`, at most 200), which the queue drivers, `queue:work` and the testing queue apply (S-B1-06).
+
 ### Security
 - S-B1-02 (MEDIUM, queue).
 - S-B1-07 (LOW, queue).
