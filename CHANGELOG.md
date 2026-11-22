@@ -15,6 +15,7 @@ Released in lockstep with the Waffle Commons umbrella tag.
 - S-B1-07 (LOW, queue).
 - S-B1-08 (LOW, queue).
 - S-A04-07 (LOW, contracts).
+- S-A03-04 (LOW, contracts).
 
 ### Changed
 - `Routing\MatchedRoute::withParams()` copies the route with `clone()`, so a field added later keeps its value instead of falling back to its default (M-foundation-04).
