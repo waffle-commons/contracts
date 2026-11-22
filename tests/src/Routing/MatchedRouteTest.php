@@ -53,6 +53,7 @@ final class MatchedRouteTest extends AbstractTestCase
             path: '/{locale}',
             name: 'home',
             priority: -1000,
+            methods: ['GET', 'HEAD'],
         );
 
         $hydrated = $original->withParams(['locale' => 'fr']);
@@ -66,5 +67,26 @@ final class MatchedRouteTest extends AbstractTestCase
         static::assertSame($original->path, $hydrated->path);
         static::assertSame($original->name, $hydrated->name);
         static::assertSame(-1000, $hydrated->priority, 'priority survives withParams() roundtrip');
+        static::assertSame(['GET', 'HEAD'], $hydrated->methods, 'methods survive withParams() roundtrip');
+    }
+
+    public function testWithParamsKeepsEveryOtherField(): void
+    {
+        $original = new MatchedRoute(
+            className: 'App\\Controller\\UserController',
+            method: 'show',
+            arguments: ['id' => ['type' => 'int']],
+            path: '/users/{id}',
+            name: 'user.show',
+            params: ['id' => '1'],
+            priority: 7,
+            methods: ['GET'],
+        );
+
+        $hydrated = $original->withParams(['id' => '42']);
+
+        $expected = get_object_vars($original);
+        $expected['params'] = ['id' => '42'];
+        static::assertSame($expected, get_object_vars($hydrated));
     }
 }

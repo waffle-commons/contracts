@@ -45,15 +45,6 @@ final readonly class MatchedRoute
      */
     public function withParams(array $params): self
     {
-        return new self(
-            className: $this->className,
-            method: $this->method,
-            arguments: $this->arguments,
-            path: $this->path,
-            name: $this->name,
-            params: $params,
-            priority: $this->priority,
-            methods: $this->methods,
-        );
+        return clone($this, ['params' => $params]);
     }
 }
