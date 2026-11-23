@@ -35,6 +35,21 @@ interface CredentialRepositoryInterface
     /**
      * Advance the stored signature counter after a verified assertion (clone
      * detection); a no-op for an unknown credential id.
+     *
+     * The counter only moves forward: an implementation must never store a
+     * `$signCount` lower than or equal to the value already stored, with one
+     * exception. An authenticator without a counter reports 0 on every
+     * assertion; while the stored value is also 0 the verifier skips the
+     * monotonic check and passes 0 here, which leaves the stored 0 in place.
+     * A 0 over a non-zero stored value is never valid.
+     *
+     * A read-then-write cannot hold that rule when two assertions for the same
+     * credential run concurrently (a cloned authenticator): the write needs an
+     * atomic compare-and-set against the value the verifier read. A repository
+     * that can offer one should also implement the auth component's
+     * `Waffle\Commons\Auth\WebAuthn\SignCountCompareAndSetInterface`, which
+     * `Waffle\Commons\Auth\WebAuthn\WebAuthnAuthenticator` detects and uses
+     * instead of this method, rejecting the assertion that loses the race.
      */
     public function updateSignCount(string $credentialId, int $signCount): void;
 }
