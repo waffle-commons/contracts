@@ -16,6 +16,13 @@ interface QueueDispatcherInterface
     public const string DEFAULT_QUEUE = 'default';
 
     /**
+     * A portable queue name: letters, digits, `.`, `_` and `-`, at most 200 characters. Every driver accepts
+     * such a name, and a driver may reserve a few of its own (the Redis Streams driver reserves `failed`). The
+     * name has no `:`, so a key-value driver can build its keys from it without collisions.
+     */
+    public const string QUEUE_NAME_PATTERN = '/^[A-Za-z0-9._-]{1,200}$/D';
+
+    /**
      * Queues a message and returns its envelope.
      *
      * The dispatcher assigns the id and records the current trace context. The

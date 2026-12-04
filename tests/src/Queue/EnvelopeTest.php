@@ -52,6 +52,23 @@ final class EnvelopeTest extends AbstractTestCase
         static::assertSame($envelope->id, $received->id);
     }
 
+    /**
+     * The count saturates rather than overflow: PHP_INT_MAX + 1 is a float, and the int property would refuse
+     * it with a TypeError that stops every worker holding the envelope.
+     */
+    public function testTheNextAttemptNeverOverflows(): void
+    {
+        $envelope = new Envelope(
+            'msg-1',
+            new SendInvoice('inv-1'),
+            'default',
+            new DateTimeImmutable('@0'),
+            PHP_INT_MAX,
+        );
+
+        static::assertSame(PHP_INT_MAX, $envelope->withNextAttempt(new DateTimeImmutable('@1'))->attempts);
+    }
+
     public function testTheNextAttemptCountsOneMoreFailureAndDropsTheReceipt(): void
     {
         $later = new DateTimeImmutable('2026-10-09T09:05:00+00:00');

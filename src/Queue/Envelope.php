@@ -76,6 +76,9 @@ final class Envelope
      */
     public function withNextAttempt(DateTimeImmutable $availableAt): self
     {
-        return clone($this, ['attempts' => $this->attempts + 1, 'availableAt' => $availableAt, 'receipt' => null]);
+        // Saturates at PHP_INT_MAX: one more would be a float, which the int property refuses with a TypeError.
+        $attempts = $this->attempts === PHP_INT_MAX ? PHP_INT_MAX : $this->attempts + 1;
+
+        return clone($this, ['attempts' => $attempts, 'availableAt' => $availableAt, 'receipt' => null]);
     }
 }

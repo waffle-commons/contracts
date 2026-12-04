@@ -34,9 +34,15 @@ final class Constant
     public const int ASSERTION_TTL = 5;
 
     /**
-     * Minimum signing-secret length in bytes. 32 bytes matches the
-     * HMAC-SHA256 security floor; shorter secrets are rejected at
-     * construction time (fail-closed boot, RFC-021 §4.2).
+     * Minimum signing-secret length in bytes of key material. 32 bytes is
+     * the HMAC-SHA256 key-size floor (RFC 7518 §3.2); shorter secrets are
+     * rejected at construction time (fail-closed boot, RFC-021 §4.2).
+     *
+     * The floor measures length, not entropy: a 32-character hex string
+     * carries 16 bytes of key material, and a repeated human placeholder
+     * passes it. Generate the secret from a CSPRNG (e.g. 32 random bytes,
+     * base64-encoded) and decode a hex or base64 secret before comparing
+     * its length with this floor.
      */
     public const int MIN_SECRET_BYTES = 32;
 
