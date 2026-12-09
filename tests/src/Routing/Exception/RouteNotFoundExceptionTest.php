@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WaffleTests\Commons\Contracts\Routing\Exception;
 
 use RuntimeException;
+use Waffle\Commons\Contracts\Exception\WaffleExceptionInterface;
 use Waffle\Commons\Contracts\Routing\Exception\RouteNotFoundException;
 use Waffle\Commons\Contracts\Routing\Exception\RouteNotFoundExceptionInterface;
 use WaffleTests\Commons\Contracts\AbstractTestCase;
@@ -17,6 +18,7 @@ final class RouteNotFoundExceptionTest extends AbstractTestCase
 
         static::assertInstanceOf(RuntimeException::class, $exception);
         static::assertInstanceOf(RouteNotFoundExceptionInterface::class, $exception);
+        static::assertInstanceOf(WaffleExceptionInterface::class, $exception, 'one exception root (D-102, D-136)');
         static::assertSame('Route not found.', $exception->getMessage());
         static::assertSame(404, $exception->getCode());
         static::assertNull($exception->getPrevious());

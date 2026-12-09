@@ -33,7 +33,7 @@ This package contains interfaces, attributes, enums, exception interfaces, typed
 
 The Beta-1 line introduced the security and HTTP-correctness foundations this package still carries:
 
-- **BREAKING (Beta-1)** — `CsrfTokenManagerInterface::issue()`, `validate()`, `refresh()` take a `$sessionId` argument. The HMAC binds tokens to the per-browser `WAFFLE_SID` cookie issued by `AnonymousSessionMiddleware`.
+- **BREAKING (Beta-1)** — `CsrfTokenManagerInterface::issue()` and `validate()` take a binding argument (named `$binding` since Beta-8). The HMAC binds a token to `auth:<subject>` for an authenticated request, else to `anon:<session id>`, the per-browser `WAFFLE_SID` cookie issued by `AnonymousSessionMiddleware`.
 - **NEW (Beta-1)** — `Waffle\Commons\Contracts\Security\Attribute\PublicAccess` — explicit opt-out for the fail-closed ABAC default. Without `#[Voter]` and without `#[PublicAccess]`, `SecureContainer::analyze()` denies with HTTP `403`.
 - **NEW (Beta-1)** — `Waffle\Commons\Contracts\Routing\Exception\RouteNotFoundException` — concrete `final` class implementing `RouteNotFoundExceptionInterface`. Thrown by `CoreRoutingMiddleware` so missing routes render as `404` instead of `500`.
 - **NEW (Beta-1)** — CSRF binding constants on `Waffle\Commons\Contracts\Security\Csrf\Constant`: `SESSION_COOKIE_NAME` (`WAFFLE_SID`), `SESSION_ID_BYTES` (`32`), `SESSION_REQUEST_ATTRIBUTE` (`_anon_sid`), `SESSION_COOKIE_MAX_AGE` (`2_592_000`), plus `MIN_SECRET_BYTES` (`32`) and `SECRET_ENV_KEY` (`WAFFLE_CSRF_SECRET`).
@@ -54,33 +54,31 @@ composer require waffle-commons/contracts
 | `Waffle\Commons\Contracts\Cache` | PSR-6 + PSR-16 extension interfaces (`CacheInterface`, `CacheItemPoolInterface`, `StampedeProtectionInterface`). |
 | `Waffle\Commons\Contracts\CircuitBreaker` | *Beta-7* (NET-03): `CircuitBreakerPolicy`, `CircuitDecision`, `CircuitStateStorageInterface`, `Enum\CircuitState`, `Event\CircuitStateChanged`, `Exception\CircuitOpenExceptionInterface`. |
 | `Waffle\Commons\Contracts\Config` | `ConfigInterface` typed getters (`getInt`, `getString`, `getArray`, `getBool`). |
-| `Waffle\Commons\Contracts\Console` | `ConsoleApplicationInterface`, `CommandInterface`, `InputInterface`, `OutputInterface`. |
-| `Waffle\Commons\Contracts\Constant\Constant` | Ecosystem-wide typed constants (env names, security levels, attribute keys). |
-| `Waffle\Commons\Contracts\Container` | `ContainerInterface` extending PSR-11 + `ResettableInterface` for worker-mode resets. |
-| `Waffle\Commons\Contracts\Controller` | `BaseControllerInterface`. |
+| `Waffle\Commons\Contracts\Console` | `CommandInterface`, `InputInterface`, `OutputInterface`. `ConsoleApplicationInterface` and `Console\Constant` are `@internal` since Beta-8. |
+| `Waffle\Commons\Contracts\Constant\Constant` | Ecosystem-wide typed constants (request attribute keys, environment names). |
+| `Waffle\Commons\Contracts\Container` | `ContainerInterface` extending PSR-11 + `ResettableInterface` for worker-mode resets, and `LockableContainerInterface` (*Beta-8*), which the kernel locks at the end of `configure()`. |
+| `Waffle\Commons\Contracts\Controller` | `BaseControllerInterface`, deprecated in Beta-8 and removed in `1.0.0-RC1` with the namespace. |
 | `Waffle\Commons\Contracts\Core` | `KernelInterface` — the heart of the request lifecycle; a readable `$container` since Beta-7. |
 | `Waffle\Commons\Contracts\Data` | Connection pools (`RelationalConnectionPoolInterface`, `RedisConnectionPoolInterface`, `ConnectionTrackerInterface`), the query AST (`QueryInterface`, `Operator`, `Direction`), repositories and `DataMapperInterface`, `MigrationRunnerInterface` (`rollback()` / `status()` since Beta-7), `DataWarmerInterface`. |
 | `Waffle\Commons\Contracts\Enum` | Framework-wide enums (e.g. `Failsafe`). |
 | `Waffle\Commons\Contracts\ErrorHandler` | `ErrorRendererInterface` for content-negotiated error rendering. |
-| `Waffle\Commons\Contracts\EventDispatcher` | `EventDispatcherInterface`, `ListenerProviderInterface` (PSR-14 extension). |
-| `Waffle\Commons\Contracts\Exception` | Root exception interfaces (`ValidationExceptionInterface`, etc.). |
+| `Waffle\Commons\Contracts\EventDispatcher` | `EventDispatcherInterface` (PSR-14 extension) and `EventListenerInterface`. Listener providers implement PSR-14's own `ListenerProviderInterface`. |
+| `Waffle\Commons\Contracts\Exception` | `WaffleExceptionInterface`, the one root every contracts exception interface extends, and `Validation\ValidationExceptionInterface`. |
 | `Waffle\Commons\Contracts\Handler` | `ArgumentResolverInterface`, `ResponseConverterInterface`. |
 | `Waffle\Commons\Contracts\Health` | *Beta-7* (OPS-01): `HealthCheckInterface` (`name()`, `isCritical()`, `check()`), `HealthResult`, `Enum\HealthStatus`. |
-| `Waffle\Commons\Contracts\Http` | Framework-specific HTTP factories on top of PSR-7/17 (`GlobalsFactoryInterface`, `ResponseEmitterInterface`, `ServerRequestFactoryInterface`), and `ClientIpResolverInterface` (*Beta-7*), the client address behind trusted proxies. |
+| `Waffle\Commons\Contracts\Http` | Framework-specific HTTP factories on top of PSR-7/17 (`GlobalsFactoryInterface`, `ResponseEmitterInterface`; `ServerRequestFactoryInterface` is deprecated in Beta-8, type against PSR-17's), and `ClientIpResolverInterface` (*Beta-7*), the client address behind trusted proxies. |
 | `Waffle\Commons\Contracts\HttpClient` | Outbound HTTP beyond PSR-18: `ConcurrentClientInterface` and `PromiseInterface`, then (*Beta-7*) `SettlingClientInterface`, `TimeoutPolicy` and `RetryPolicy`. |
 | `Waffle\Commons\Contracts\Mailer` | *Beta-7* (QUEUE-03): `MailerInterface`, the `Email` DTO, `Exception\MailerExceptionInterface`. |
 | `Waffle\Commons\Contracts\OpenApi` | *Beta-7* (API-01): `Attribute\Operation`, `Attribute\Response`, `Attribute\Property` — what `openapi:generate` cannot read from a signature. |
-| `Waffle\Commons\Contracts\Parser` | `YamlParserInterface`. |
 | `Waffle\Commons\Contracts\Pipeline` | `MiddlewareStackInterface` (PSR-15 stack). |
 | `Waffle\Commons\Contracts\Queue` | *Beta-7* (QUEUE-01/02): `QueueDispatcherInterface`, `QueueConsumerInterface`, `MessageInterface`, `MessageHandlerInterface`, `Envelope`, `FailedMessage`, `FailedMessageStoreInterface`, `Exception\QueueExceptionInterface`. |
 | `Waffle\Commons\Contracts\RateLimit` | *Beta-7* (NET-01): `RateLimiterInterface`, `LimiterStateStorageInterface`, `TokenBucket`, `RateLimitDecision`, `Exception\StateStorageExceptionInterface`. |
-| `Waffle\Commons\Contracts\Reactive` | Reactive broadcasting (RFC-018): the `#[Broadcast]` attribute, `BroadcastBufferInterface`, `BroadcastTransportInterface`, `MutationRecord`. |
+| `Waffle\Commons\Contracts\Reactive` | Reactive broadcasting (RFC-018): the `#[Broadcast]` attribute, `BroadcastBufferInterface`, `BroadcastTransportInterface`, `MutationRecord`. Deprecated in Beta-8 (SPK-02 no-go) and removed in `1.0.0-RC1`; dispatch an explicit event instead. |
 | `Waffle\Commons\Contracts\Routing` | `RouterInterface` + routing exception interfaces. |
 | `Waffle\Commons\Contracts\Runtime` | `RuntimeInterface` for FrankenPHP / classic SAPI bootstrap. |
-| `Waffle\Commons\Contracts\Security` | `SecurityInterface`, `SecurityRuleInterface`, `VoterInterface` + the `#[Voter]` and `#[PublicAccess]` attributes + CSRF attributes. |
+| `Waffle\Commons\Contracts\Security` | `SecurityInterface`, `VoterInterface`, `SubjectResolverInterface` + the `#[Voter]` and `#[PublicAccess]` attributes + CSRF attributes. `SecurityRuleInterface` is `@internal` since Beta-8. |
 | `Waffle\Commons\Contracts\Serializer` | *Beta-7* (API-02): `DtoSerializerInterface`, `Exception\SerializerExceptionInterface`. |
 | `Waffle\Commons\Contracts\Service` | `ResettableInterface` — implemented by any service that needs reset between FrankenPHP worker requests. |
-| `Waffle\Commons\Contracts\System` | `SystemInterface`. |
 | `Waffle\Commons\Contracts\Telemetry` | Contract-first observability (RFC-005): `TracerInterface`, `SpanInterface`, `TextMapPropagatorInterface`, `MetricsRegistryInterface`, `MetricsCollectorInterface`, and the `Null*` implementations. |
 | `Waffle\Commons\Contracts\Validation` | `ValidatorInterface`, `ValidationResultInterface`, `ViolationInterface`. |
 
@@ -88,10 +86,10 @@ composer require waffle-commons/contracts
 
 The contracts package is the canonical reference for the framework's PHP 8.5 contract style:
 
-- **Typed constants** everywhere — `public const string EVENT_NAME = '...';`, `public const int SECURITY_LEVEL10 = 10;`.
+- **Typed constants** everywhere — `public const string EVENT_NAME = '...';`, `public const int MAX_ATTEMPTS = 10;`.
 - **Marker attributes** with `Attribute::TARGET_*` declarations (`#[Dto]`, `#[ListOf]`, `#[Voter]`, `#[PublicAccess]`).
 - **`final readonly class`** for value-object attributes.
-- All return types and parameter types are explicit; no `mixed` in the public surface except where PSR-11 mandates it (`ContainerInterface::get(): mixed`).
+- All return types and parameter types are explicit; no `mixed` in the public surface except where PSR-16 and PSR-6 declare it natively (`Cache\CacheInterface` and the items of `Cache\CacheItemPoolInterface`), and `Reactive\MutationRecord::$value`, which leaves with the deprecated class at `1.0.0-RC1`. `ContainerInterface::get()` returns `object` since Beta-8.
 
 ## 📐 Sample interfaces
 

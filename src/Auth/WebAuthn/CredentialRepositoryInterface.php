@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Waffle\Commons\Contracts\Auth\WebAuthn;
 
+use Waffle\Commons\Contracts\Auth\WebAuthn\Exception\InvalidWebAuthnAssertionExceptionInterface;
+use Waffle\Commons\Contracts\Auth\WebAuthn\Exception\InvalidWebAuthnRegistrationExceptionInterface;
+
 /**
  * Persistence boundary for enrolled passkeys (AUTH-01).
  *
@@ -29,6 +32,10 @@ interface CredentialRepositoryInterface
 
     /**
      * Persist a freshly registered credential.
+     *
+     * @throws InvalidWebAuthnRegistrationExceptionInterface When the credential
+     *         id is already registered (to any user); the stored credential is
+     *         left unchanged.
      */
     public function save(RegisteredCredentialInterface $credential): void;
 
@@ -46,10 +53,14 @@ interface CredentialRepositoryInterface
      * A read-then-write cannot hold that rule when two assertions for the same
      * credential run concurrently (a cloned authenticator): the write needs an
      * atomic compare-and-set against the value the verifier read. A repository
-     * that can offer one should also implement the auth component's
-     * `Waffle\Commons\Auth\WebAuthn\SignCountCompareAndSetInterface`, which
-     * `Waffle\Commons\Auth\WebAuthn\WebAuthnAuthenticator` detects and uses
-     * instead of this method, rejecting the assertion that loses the race.
+     * that can offer one should also implement
+     * {@see SignCountCompareAndSetInterface}, which the WebAuthn authenticator
+     * detects and uses instead of this method, rejecting the assertion that
+     * loses the race.
+     *
+     * @throws InvalidWebAuthnAssertionExceptionInterface When `$signCount` does
+     *         not advance the stored count (the 0 over a stored 0 above
+     *         excepted).
      */
     public function updateSignCount(string $credentialId, int $signCount): void;
 }

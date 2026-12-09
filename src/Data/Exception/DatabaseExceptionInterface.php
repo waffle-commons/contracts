@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Waffle\Commons\Contracts\Data\Exception;
 
-use Throwable;
+use Waffle\Commons\Contracts\Exception\WaffleExceptionInterface;
 
 /**
  * Contract for every failure originating in the data / persistence layer.
@@ -13,8 +13,11 @@ use Throwable;
  * dropped-socket network failure, a payload encoding error, etc. — wrapped in an
  * implementation of this interface, so consumers can catch persistence failures
  * without coupling to a specific driver.
+ *
+ * The root of the data exception markers; it extends the framework root,
+ * {@see WaffleExceptionInterface}.
  */
-interface DatabaseExceptionInterface extends Throwable
+interface DatabaseExceptionInterface extends WaffleExceptionInterface
 {
     /**
      * The ANSI SQLSTATE associated with the failure when the backend provides

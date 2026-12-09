@@ -35,9 +35,12 @@ interface TokenSetInterface
     public int $issuedAt { get; }
 
     /**
-     * True when the access token is past its lifetime at `$now` (defaults
-     * to the current time). Sets without `expiresIn` never expire here —
-     * callers decide their own policy.
+     * True when the access token is past its lifetime at `$now`, that is when
+     * `$now >= issuedAt + expiresIn`. Sets without `expiresIn` never expire
+     * here — callers decide their own policy.
+     *
+     * @param int $now Unix seconds from the caller's PSR-20 clock
+     *                 ({@see \Psr\Clock\ClockInterface}).
      */
-    public function isExpired(?int $now = null): bool;
+    public function isExpired(int $now): bool;
 }

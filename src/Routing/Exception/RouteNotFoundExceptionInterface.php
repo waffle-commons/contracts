@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Waffle\Commons\Contracts\Routing\Exception;
 
+use Waffle\Commons\Contracts\Exception\WaffleExceptionInterface;
+
 /**
- * Marker interface for routing's "no match" condition. Extends `\Throwable` so
- * the interface itself is a valid catch target and so mago's analyzer can
- * resolve it via the `no-valid-catch-type-found` rule.
+ * Marker interface for routing's "no match" condition: no route matches the request path (a 404).
+ *
+ * It extends the exception root, {@see WaffleExceptionInterface}, like its sibling
+ * {@see MethodNotAllowedExceptionInterface}; both are Throwables, so each is a valid catch target. Catch this
+ * interface, never a concrete class.
  */
-interface RouteNotFoundExceptionInterface extends \Throwable {}
+interface RouteNotFoundExceptionInterface extends WaffleExceptionInterface {}

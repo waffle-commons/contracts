@@ -27,12 +27,18 @@ use Closure;
  *
  * Discovery and execution happen only on the explicit CLI path — never during an
  * HTTP request — per the zero-magic registry mandate.
+ *
+ * Runs are not coordinated across processes: run one runner per deploy (one
+ * Job), never one per replica.
+ *
+ * Every operation, status() included, creates the migration log table when it
+ * is absent.
  */
 interface MigrationRunnerInterface
 {
     /**
      * Apply every pending migration in version order and record each one in the
-     * migration log table, creating that table on the first run if absent.
+     * migration log table.
      *
      * @param (Closure(string): void)|null $onApplied Invoked once per migration
      *        applied during THIS call, in execution order, with the version id —

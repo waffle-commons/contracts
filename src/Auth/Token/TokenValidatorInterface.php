@@ -8,8 +8,8 @@ use Waffle\Commons\Contracts\Auth\Exception\InvalidTokenExceptionInterface;
 use Waffle\Commons\Contracts\Auth\UserIdentityInterface;
 
 /**
- * Validates a self-contained bearer token — in Beta 3, a JWS compact JWT
- * (RFC-021 §4.4) — and maps its claims into a verified identity.
+ * Validates a self-contained bearer token — a JWS compact JWT (RFC-021 §4.4) —
+ * and maps its claims into a verified identity.
  *
  * Mandates:
  *  - the validator is constructed with an explicit algorithm allow-list;

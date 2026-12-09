@@ -15,8 +15,8 @@ namespace Waffle\Commons\Contracts\Cache\Exception;
 interface CacheBackendUnavailableExceptionInterface extends CacheExceptionInterface
 {
     /**
-     * Returns the backend identifier (e.g. "redis", "file", "memcached")
-     * for diagnostics and structured logging.
+     * Returns the backend identifier for diagnostics and structured logging: the Waffle adapters report a
+     * `Cache\Constant::BACKEND_*` value, e.g. "redis" or "file".
      */
     public function getBackend(): string;
 }

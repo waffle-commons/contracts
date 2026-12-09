@@ -18,7 +18,7 @@ use Psr\Http\Message\ServerRequestInterface;
  * and a failed lookup can never deny a public route). Turning a route
  * parameter (e.g. an `{id}` segment) into the actual domain entity or model
  * is the resolver's job — the security layer never touches persistence
- * itself. The returned value is threaded into every voter as `$subject`
+ * itself. The returned object is threaded into every voter as `$subject`
  * ({@see VoterInterface::decide()}), taking precedence over the bare request,
  * so voters can express true object-level (IDOR / ownership) rules. A subject
  * the caller already resolved and passed explicitly to the authorization
@@ -39,9 +39,12 @@ interface SubjectResolverInterface
     /**
      * Resolves the hydrated domain subject for the matched route.
      *
+     * A subject is always an object (an entity, a DTO or a value object); a resolver that holds the route parameters
+     * only wraps them in a value object of its own.
+     *
      * @param ServerRequestInterface $request The routed request (route parameters are request attributes).
-     * @return mixed The domain subject under decision, or null when the route carries no resource.
+     * @return object|null The domain subject, or null when the route carries no resource.
      * @throws \Throwable When resolution fails — the caller MUST deny the request (fail-closed).
      */
-    public function resolve(ServerRequestInterface $request): mixed;
+    public function resolve(ServerRequestInterface $request): ?object;
 }

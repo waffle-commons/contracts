@@ -46,7 +46,12 @@ interface OauthClientInterface
      * @throws OauthExceptionInterface On transport failure or a provider
      *                                 error response.
      */
-    public function exchangeCode(string $code, string $codeVerifier): TokenSetInterface;
+    public function exchangeCode(
+        #[\SensitiveParameter]
+        string $code,
+        #[\SensitiveParameter]
+        string $codeVerifier,
+    ): TokenSetInterface;
 
     /**
      * Acquires a service-to-service token via the Client Credentials grant.

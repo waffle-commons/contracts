@@ -6,16 +6,23 @@ namespace Waffle\Commons\Contracts\Auth\WebAuthn;
 
 use Waffle\Commons\Contracts\Auth\WebAuthn\Exception\InvalidWebAuthnAssertionExceptionInterface;
 use Waffle\Commons\Contracts\Auth\WebAuthn\Exception\InvalidWebAuthnRegistrationExceptionInterface;
+use Waffle\Commons\Contracts\Auth\WebAuthn\Exception\WebAuthnExceptionInterface;
 
 /**
- * The cryptographic core of WebAuthn (AUTH-01), wrapping an audited library
- * (`web-auth/webauthn-lib`) so the framework never hand-rolls CBOR/COSE/
+ * The cryptographic core of WebAuthn (AUTH-01), wrapping a WebAuthn L3
+ * relying-party implementation so the framework never hand-rolls CBOR/COSE/
  * attestation parsing.
  *
  * Implementations are stateless: every call is driven by its arguments and the
  * relying-party configuration injected at construction. Challenge persistence
  * and credential storage live OUTSIDE this contract (in the app's
- * {@see CredentialRepositoryInterface} and challenge store).
+ * {@see CredentialRepositoryInterface}, {@see WebAuthnChallengeStoreInterface}
+ * and {@see WebAuthnRegistrationStoreInterface}).
+ *
+ * The WebAuthn Level 3 backup flags are not modelled in v1.0: a
+ * {@see RegisteredCredentialInterface} stores no backup eligibility or backup
+ * state, so {@see self::verifyAssertion()} skips the "backup eligibility
+ * unchanged" check of the assertion ceremony (WebAuthn L3 §7.2).
  */
 interface WebAuthnVerifierInterface
 {
@@ -24,6 +31,9 @@ interface WebAuthnVerifierInterface
      *
      * @param list<RegisteredCredentialInterface> $existing Already-enrolled
      *        credentials to exclude (prevents double-registration).
+     *
+     * @throws WebAuthnExceptionInterface When the options cannot be built (a
+     *         server-side failure; fail-closed).
      */
     public function createRegistrationOptions(
         WebAuthnUserInterface $user,
@@ -48,6 +58,9 @@ interface WebAuthnVerifierInterface
      *
      * @param list<RegisteredCredentialInterface> $allowed Credentials the user
      *        may assert with; empty enables a usernameless/discoverable login.
+     *
+     * @throws WebAuthnExceptionInterface When the options cannot be built (a
+     *         server-side failure; fail-closed).
      */
     public function createAssertionOptions(array $allowed = []): AssertionOptionsInterface;
 

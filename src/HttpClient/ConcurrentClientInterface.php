@@ -20,17 +20,24 @@ interface ConcurrentClientInterface
     /**
      * Resolve a batch of requests concurrently, preserving the input keys.
      *
+     * An empty batch returns []. Every request is sent concurrently; on failure the first failure in key order
+     * is thrown once the batch has been driven, and the other outcomes are lost although their requests may have
+     * reached the upstream: use {@see SettlingClientInterface::settleRequests()} when they matter.
+     *
      * @param array<array-key, RequestInterface> $requests
      *
      * @return array<array-key, ResponseInterface>
      *
-     * @throws \Psr\Http\Client\ClientExceptionInterface When a transfer fails.
+     * @throws \Psr\Http\Client\ClientExceptionInterface The first failure in key order, once the batch has been
+     *                                                   driven.
      */
     public function sendRequests(array $requests): array;
 
     /**
-     * Begin a single request without blocking, returning a promise that settles
-     * when {@see PromiseInterface::wait()} drives it to completion.
+     * Returns a promise for a single request without blocking. The transfer may start at once or only when the
+     * promise is waited on; the promise settles when {@see PromiseInterface::wait()} drives it to completion.
+     *
+     * @throws \Psr\Http\Client\ClientExceptionInterface When the request is refused before any transfer starts.
      */
     public function promise(RequestInterface $request): PromiseInterface;
 }

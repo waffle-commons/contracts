@@ -9,6 +9,8 @@ use WaffleTests\Commons\Contracts\AbstractTestCase;
 
 /**
  * Tests for the MutationRecord value object in contracts.
+ *
+ * @deprecated tests the SPK-02 surface, deprecated in 0.1.0-beta8; removed with it in 1.0.0-RC1
  */
 final class MutationRecordTest extends AbstractTestCase
 {

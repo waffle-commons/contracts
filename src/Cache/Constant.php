@@ -5,11 +5,18 @@ declare(strict_types=1);
 namespace Waffle\Commons\Contracts\Cache;
 
 /**
- * Cache-subsystem constants (Phase 4 / RFC-013).
+ * Cache-subsystem constants (RFC-013).
  */
 final class Constant
 {
-    /** Default TTL when callers omit one (seconds). 1 hour. */
+    /**
+     * One hour, in seconds. Nothing applies it: an omitted TTL means the adapter's configured `default_ttl`,
+     * else no expiry. Removed in 1.0.0-RC1.
+     */
+    #[\Deprecated(
+        message: 'Nothing applies it: an omitted TTL means the adapter\'s configured default_ttl, else no expiry.',
+        since: '0.1.0-beta8',
+    )]
     public const int DEFAULT_TTL = 3_600;
 
     /**
@@ -18,10 +25,13 @@ final class Constant
      */
     public const string RESERVED_CHARACTERS = '{}()/\\@:';
 
-    /** PSR-16 §1.3 maximum supported key length. */
+    /**
+     * The longest key the Waffle adapters accept, in bytes. PSR-16 §1.3 requires every implementation to support
+     * keys of up to 64 characters; the adapters refuse a longer key with InvalidCacheKeyExceptionInterface.
+     */
     public const int MAX_KEY_LENGTH = 64;
 
-    /** Canonical XFetch beta default — see StampedeProtectionInterface. */
+    /** Canonical XFetch beta, the default `$beta` of StampedeProtectionInterface::compute(). */
     public const float DEFAULT_BETA = 1.0;
 
     // Adapter identifiers used by CacheBackendUnavailableExceptionInterface::getBackend().

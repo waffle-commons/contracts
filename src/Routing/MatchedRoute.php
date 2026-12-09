@@ -5,25 +5,32 @@ declare(strict_types=1);
 namespace Waffle\Commons\Contracts\Routing;
 
 /**
- * Immutable result of a successful route match.
+ * One route of the router's table: the controller method it calls, its path pattern, name, priority and HTTP
+ * methods.
  *
- * Replaces the legacy nested-array shape previously returned by
- * RouterInterface::matchRequest() and getRoutes(). Construction happens
- * exclusively at the Router boundary (a trusted producer), so validation
- * via Property Hooks is intentionally absent on this DTO.
+ * It plays two roles. {@see RouterInterface::getRoutes()} lists the table's entries, whose `$params` are empty;
+ * {@see RouterInterface::matchRequest()} returns the entry that matched, copied by {@see self::withParams()} with
+ * the request's path values. Construction happens at the router boundary (a trusted producer), so validation via
+ * Property Hooks is intentionally absent on this DTO.
  */
 final readonly class MatchedRoute
 {
     /**
-     * @param class-string         $className FQCN of the controller bound to this route.
-     * @param non-empty-string     $method    Method name on the controller.
-     * @param array<string, mixed> $arguments Per-argument metadata from #[Argument] attributes.
-     * @param non-falsy-string     $path      Original route path pattern (e.g. "/users/{id}").
-     * @param non-falsy-string     $name      Route name from #[Route(name: ...)].
-     * @param array<string, mixed> $params    Extracted path-parameter values for this request.
-     * @param int                  $priority  Higher matches first; negative values (e.g. -1000)
-     *                                        flag catch-all routes that must match last.
-     * @param array<string>        $methods   Allowed HTTP methods for this route.
+     * @param class-string          $className FQCN of the controller bound to this route.
+     * @param non-empty-string      $method    Method name on the controller.
+     * @param array<string, string> $arguments The controller method's parameters, read from its signature at
+     *                                         discovery: parameter name to declared type name (`'id' => 'int'`).
+     *                                         A parameter without a single named type is not listed.
+     * @param non-falsy-string      $path      Route path pattern (e.g. "/users/{id}"), the class prefix included.
+     * @param non-falsy-string      $name      The composed route name,
+     *                                         `<class-level name or 'default'>_<method-level name or 'default'>`
+     *                                         (see the `#[Route]` attribute).
+     * @param array<string, string> $params    The request's path values, placeholder name to path segment; empty
+     *                                         in a route-table entry.
+     * @param int                   $priority  Higher matches first; negative values (e.g. -1000)
+     *                                         flag catch-all routes that must match last.
+     * @param list<string>          $methods   Allowed HTTP methods as discovery normalised them (upper-case, no
+     *                                         duplicates); an empty list accepts every method.
      */
     public function __construct(
         public string $className,
@@ -37,11 +44,10 @@ final readonly class MatchedRoute
     ) {}
 
     /**
-     * Returns a copy with the supplied path-parameter values, leaving every other
-     * field intact. Used by the Router to attach per-request `params` to a route
-     * descriptor that itself only carries the static `arguments` table.
+     * Returns a copy carrying the request's path values, every other field intact: the router turns a route-table
+     * entry into the match result with it.
      *
-     * @param array<string, mixed> $params
+     * @param array<string, string> $params Placeholder name to path segment.
      */
     public function withParams(array $params): self
     {

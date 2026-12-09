@@ -21,11 +21,37 @@ final class Constant
     public const string ASSERTION_HEADER = 'X-Wfl-Assert-User';
 
     /**
-     * Environment-variable key conventionally used to inject the shared
-     * authentication signing secret (sourced through `%env(...)%` config
-     * placeholders — never runtime `getenv()`).
+     * Environment key of the bridge's root secret, injected through `%env(...)%`
+     * config placeholders — never runtime `getenv()`. The templates derive each
+     * per-purpose key from it (HKDF-SHA256, with the `*_KEY_INFO` labels below);
+     * its strength follows the key-material rule on `MIN_SECRET_BYTES`.
      */
     public const string SECRET_ENV_KEY = 'WAFFLE_AUTH_SECRET';
+
+    /**
+     * HKDF-SHA256 info label that derives the assertion key from the root secret
+     * `SECRET_ENV_KEY` names, as
+     * `hash_hkdf('sha256', $rootSecret, self::MIN_SECRET_BYTES, self::ASSERTION_KEY_INFO)`
+     * (no salt, 32 bytes of output). The assertion key signs and verifies the
+     * `X-Wfl-Assert-User` assertions and keys their `iph` hash (RFC-021 §4.3): a
+     * bridge peer verifies them only when it derives the key the same way.
+     */
+    public const string ASSERTION_KEY_INFO = 'waffle-commons/auth/assertion/v1';
+
+    /**
+     * HKDF-SHA256 info label that derives the HS256 JWT key from the root secret
+     * `SECRET_ENV_KEY` names (no salt, 32 bytes of output; RFC-021 §4.4), as
+     * `ASSERTION_KEY_INFO` shows.
+     */
+    public const string JWT_KEY_INFO = 'waffle-commons/auth/jwt-hs256/v1';
+
+    /**
+     * HKDF-SHA256 info label that derives the OAuth transaction key from the root
+     * secret `SECRET_ENV_KEY` names (no salt, 32 bytes of output), as
+     * `ASSERTION_KEY_INFO` shows. The key signs the short-lived OAuth2/OIDC
+     * transaction state (`state`, `nonce`, PKCE verifier; RFC-021 §4.5).
+     */
+    public const string OAUTH_TRANSACTION_KEY_INFO = 'waffle-commons/auth/oauth-transaction/v1';
 
     /**
      * Strict assertion lifetime in seconds (anti-replay, RFC-021 §4.3).
@@ -59,11 +85,29 @@ final class Constant
     /** Standard HTTP authorization header. */
     public const string AUTHORIZATION_HEADER = 'Authorization';
 
-    /** Authorization-header scheme prefix for bearer tokens (RFC 6750). */
+    /**
+     * Authorization-header scheme prefix for bearer tokens (RFC 6750): the
+     * canonical form for outbound headers. Parsers compare the scheme
+     * case-insensitively and accept one or more spaces before the credentials
+     * (RFC 9110 §11.1, RFC 6750 §2.1).
+     */
     public const string BEARER_PREFIX = 'Bearer ';
 
-    /** Authorization-header scheme prefix for Basic credentials (RFC 7617). */
+    /**
+     * Authorization-header scheme prefix for Basic credentials (RFC 7617): the
+     * canonical form for outbound headers. Parsers compare the scheme
+     * case-insensitively and accept one or more spaces before the credentials
+     * (RFC 9110 §11.1, RFC 7617 §2).
+     */
     public const string BASIC_PREFIX = 'Basic ';
+
+    /**
+     * HTTP header naming the pending WebAuthn login ceremony (AUTH-01): the
+     * opaque ceremony id under which the server keeps the assertion options it
+     * issued ({@see \Waffle\Commons\Contracts\Auth\WebAuthn\WebAuthnChallengeStoreInterface}).
+     * The WebAuthn scheme supports a request that carries it.
+     */
+    public const string WEBAUTHN_CEREMONY_HEADER = 'X-Wfl-Webauthn-Ceremony';
 
     /** Assertion payload claim: unique user (subject) identifier. */
     public const string CLAIM_SUBJECT = 'usr';
@@ -87,18 +131,15 @@ final class Constant
     public const string CLAIM_EXPIRES_AT = 'exp';
 
     /**
-     * Assertion payload claim: keyed hash of the client's original IP —
-     * `hex(HMAC-SHA256(clientIp, WAFFLE_AUTH_SECRET))`. IP-binding without
-     * shipping the raw address (privacy-preserving anti-hijacking).
+     * Assertion payload claim: keyed hash of an address —
+     * `hex(HMAC-SHA256(address, assertion key))`. The assertion key is derived
+     * from the root secret under `ASSERTION_KEY_INFO`; the address is the one
+     * passed to `AssertionSignerInterface::hashClientIp()`, and the verifier
+     * recomputes the hash over the peer address it observed (`REMOTE_ADDR`).
+     * IP-binding without shipping the raw address (privacy-preserving
+     * anti-hijacking).
      */
     public const string CLAIM_IP_HASH = 'iph';
-
-    /**
-     * Cookie carrying the signed, short-lived OAuth2/OIDC transaction state
-     * (`state`, `nonce`, PKCE verifier) between the authorization redirect
-     * and the callback (RFC-021 §4.5). Stateless by design — never a session.
-     */
-    public const string OAUTH_TRANSACTION_COOKIE = 'WAFFLE_OAUTH_TX';
 
     /** Maximum OAuth transaction lifetime in seconds (10 minutes). */
     public const int OAUTH_TRANSACTION_TTL = 600;
