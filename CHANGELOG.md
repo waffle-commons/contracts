@@ -146,6 +146,7 @@ Each is removed in `1.0.0-RC1`. Class constants carry the native `#[\Deprecated]
 - S-A03-04 (LOW, contracts).
 
 ### Documentation
+- `CircuitBreaker\Event\CircuitStateChanged::$circuit` is documented as the circuit's name: the upstream origin, followed by a space and a group when the breaker splits that origin into several circuits (`https://api.example.com:443 reports`). It read as the origin alone (GW-12, found by the EcoShield gateway's trial of circuit groups).
 - The README's namespace table drops the removed `Parser` and `System` namespaces and `ListenerProviderInterface`, marks the deprecated and `@internal` surface, and states where `mixed` remains: PSR-16 and PSR-6, and `Reactive\MutationRecord::$value` until `1.0.0-RC1`.
 
 ## [0.1.0-beta7] — 2026-11
