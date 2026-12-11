@@ -11,6 +11,9 @@ namespace Waffle\Commons\Contracts\Reactive;
  * {@see BroadcastBufferInterface} and later serialized and pushed by the
  * finish-request flush. It captures what changed, on which channel, without
  * performing any I/O at mutation time.
+ *
+ * @deprecated since 0.1.0-beta8: SPK-02's no-go verdict of 2026-12-05, a hub-tested design returns in 1.1; use an
+ *             explicit event dispatched through the PSR-14 dispatcher; removed in 1.0.0-RC1.
  */
 final readonly class MutationRecord
 {

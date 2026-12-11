@@ -7,42 +7,36 @@ namespace Waffle\Commons\Contracts\Security\Csrf;
 use DateTimeImmutable;
 
 /**
- * Immutable representation of a single CSRF token (Phase 6 / Roadmap Alpha 6 §6).
+ * One issued CSRF token: the immutable value object {@see CsrfTokenManagerInterface::issue()} returns.
  *
- * The framework treats tokens as opaque values: only the manager knows how to
- * validate them. Implementations of this interface are pure data holders.
+ * The value is opaque to everything but the manager: only {@see CsrfTokenManagerInterface::validate()} can check it.
+ * Implementations are pure data holders: no method has a side effect or throws.
  */
 interface CsrfTokenInterface
 {
     /**
-     * Logical bucket identifier this token belongs to (e.g. "form:login",
-     * "api:account-deletion"). Distinct ids allow rotating tokens for
-     * different forms independently.
+     * The logical token id (bucket) the token was issued for, e.g. "form:login" or "api:account-deletion". A token
+     * validates only against its own id, so distinct ids keep the tokens of different forms apart.
      */
     public function getId(): string;
 
-    /**
-     * The opaque token value transmitted to the client. Implementations
-     * SHOULD use a cryptographically strong source (e.g. `random_bytes()`)
-     * and base64url-encode the result.
-     */
+    /** The opaque base64url value sent to the client, in a header, a form field or a cookie. */
     public function getValue(): string;
 
     /** When the token was issued. */
     public function getIssuedAt(): DateTimeImmutable;
 
-    /**
-     * When the token expires, or `null` if the token never expires (rare —
-     * only appropriate for long-lived double-submit cookie strategies).
-     */
+    /** When the token expires, or null for a token that never expires (issued with a TTL of 0). */
     public function getExpiresAt(): ?DateTimeImmutable;
 
     /**
-     * Returns true when the token's expiry is in the past.
+     * Whether the token has expired at $now: true when {@see self::getExpiresAt()} is not null and is at or before
+     * $now. A token that never expires is never expired.
      *
-     * @param DateTimeImmutable|null $now Override the clock — useful in tests.
-     *                                    Defaults to "now" in the
-     *                                    implementation's timezone.
+     * The time is required: the caller passes its clock's now() (a PSR-20 ClockInterface), so the value object never
+     * reads the system clock.
+     *
+     * @param DateTimeImmutable $now The reference time, from the caller's clock.
      */
-    public function isExpired(?DateTimeImmutable $now = null): bool;
+    public function isExpired(DateTimeImmutable $now): bool;
 }

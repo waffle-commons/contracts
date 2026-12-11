@@ -39,12 +39,12 @@ final class PublicAccessTest extends AbstractTestCase
         // analyzer error) — a literal `#[PublicAccess]` on a class declared
         // in this file's own source would never pass `composer mago`, and
         // `eval()` is separately banned outright (no-eval). The fixture is
-        // instead written to a temp file OUTSIDE the analyzed source tree
-        // and required — the same technique ContainerCompilerTest already
-        // uses to load generated code — so this one deliberately-invalid
-        // placement is invisible to static analysis, purely to prove the
-        // runtime (`newInstance()`) behavior in isolation: defense in depth
-        // behind the static gate, not a replacement for it.
+        // instead written to the component's own `var/` directory, OUTSIDE
+        // the analyzed source tree (`src/` and `tests/`), and required, so
+        // this one deliberately-invalid placement is invisible to static
+        // analysis, purely to prove the runtime (`newInstance()`) behavior
+        // in isolation: defense in depth behind the static gate, not a
+        // replacement for it. No system temp directory is read.
         $source =
             "<?php\n\n"
             . "declare(strict_types=1);\n\n"
@@ -52,7 +52,12 @@ final class PublicAccessTest extends AbstractTestCase
             . "#[\\Waffle\\Commons\\Contracts\\Security\\Attribute\\PublicAccess]\n"
             . "final class StrayClassLevelFixture {}\n";
 
-        $file = sys_get_temp_dir() . '/wfl_public_access_fixture_' . uniqid() . '.php';
+        $directory = dirname(__DIR__, 4) . '/var/fixtures';
+        if (!is_dir($directory)) {
+            mkdir($directory, 0o775, true);
+        }
+
+        $file = $directory . '/wfl_public_access_fixture_' . uniqid() . '.php';
         file_put_contents($file, $source);
 
         try {

@@ -23,7 +23,9 @@ use Waffle\Commons\Contracts\Auth\Exception\AuthenticationExceptionInterface;
  *     authorization layer (RFC-002).
  *
  * On success the bridge populates the {@see SecurityContextInterface} with the
- * verified identity and the original client IP before returning it.
+ * verified identity and the peer address this server observed (`REMOTE_ADDR`),
+ * not the client address {@see \Waffle\Commons\Contracts\Http\ClientIpResolverInterface}
+ * resolves, before returning it.
  */
 interface AuthenticationBridgeInterface
 {

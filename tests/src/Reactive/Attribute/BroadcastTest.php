@@ -11,6 +11,8 @@ use WaffleTests\Commons\Contracts\AbstractTestCase;
 
 /**
  * Tests for the #[Broadcast] property attribute in contracts.
+ *
+ * @deprecated tests the SPK-02 surface, deprecated in 0.1.0-beta8; removed with it in 1.0.0-RC1
  */
 final class BroadcastTest extends AbstractTestCase
 {

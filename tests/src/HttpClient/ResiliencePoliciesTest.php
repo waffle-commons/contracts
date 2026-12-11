@@ -55,22 +55,80 @@ final class ResiliencePoliciesTest extends AbstractTestCase
         static::assertSame([429, 502, 503, 504], RetryPolicy::RETRYABLE_STATUSES);
     }
 
+    public function testRetryCeilings(): void
+    {
+        static::assertSame(10, RetryPolicy::MAX_ATTEMPTS);
+        static::assertSame(60_000, RetryPolicy::MAX_DELAY_MS);
+        static::assertSame(120_000, RetryPolicy::MAX_BUDGET_MS);
+    }
+
+    public function testAcceptsEveryValueAtItsCeiling(): void
+    {
+        $policy = new RetryPolicy(
+            RetryPolicy::MAX_ATTEMPTS,
+            RetryPolicy::MAX_DELAY_MS,
+            RetryPolicy::MAX_DELAY_MS,
+            RetryPolicy::MAX_BUDGET_MS,
+            true,
+        );
+
+        static::assertSame(10, $policy->maxAttempts);
+        static::assertSame(60_000, $policy->baseDelayMs);
+        static::assertSame(60_000, $policy->maxDelayMs);
+        static::assertSame(120_000, $policy->budgetMs);
+        static::assertTrue($policy->retryNonIdempotent);
+    }
+
+    public function testAcceptsABaseDelayEqualToTheCapEqualToTheBudget(): void
+    {
+        $policy = new RetryPolicy(1, 1, 1, 1);
+
+        static::assertSame(1, $policy->maxAttempts);
+        static::assertSame(1, $policy->baseDelayMs);
+        static::assertSame(1, $policy->maxDelayMs);
+        static::assertSame(1, $policy->budgetMs);
+    }
+
     /**
-     * @return iterable<string, array{int, int, int, int}>
+     * @return iterable<string, array{int, int, int, int, string}>
      */
     public static function invalidRetries(): iterable
     {
-        yield 'no attempt' => [0, 100, 2000, 1000];
-        yield 'too many attempts' => [11, 100, 2000, 1000];
-        yield 'no base delay' => [3, 0, 2000, 1000];
-        yield 'no cap' => [3, 100, 0, 1000];
-        yield 'no budget' => [3, 100, 2000, 0];
+        yield 'no attempt' => [0, 100, 2000, 15_000, 'A retry policy allows 1 to 10 attempts.'];
+        yield 'too many attempts' => [11, 100, 2000, 15_000, 'A retry policy allows 1 to 10 attempts.'];
+        yield 'no base delay' => [3, 0, 2000, 15_000, 'A backoff base delay lies between 1 and 60000 ms.'];
+        yield 'a base delay above the ceiling' => [
+            3,
+            60_001,
+            2000,
+            15_000,
+            'A backoff base delay lies between 1 and 60000 ms.',
+        ];
+        yield 'no cap' => [3, 100, 0, 15_000, 'A backoff cap lies between 1 and 60000 ms.'];
+        yield 'a cap above the ceiling' => [3, 100, 60_001, 120_000, 'A backoff cap lies between 1 and 60000 ms.'];
+        yield 'no budget' => [3, 100, 2000, 0, 'A retry budget lies between 1 and 120000 ms.'];
+        yield 'a budget above the ceiling' => [3, 100, 2000, 120_001, 'A retry budget lies between 1 and 120000 ms.'];
+        yield 'a one-day budget' => [3, 100, 2000, 86_400_000, 'A retry budget lies between 1 and 120000 ms.'];
+        yield 'a base delay above the cap' => [
+            3,
+            2001,
+            2000,
+            15_000,
+            'A backoff base delay must not exceed the backoff cap.',
+        ];
+        yield 'a cap above the budget' => [3, 100, 2000, 1999, 'A backoff cap must not exceed the retry budget.'];
     }
 
     #[DataProvider('invalidRetries')]
-    public function testRefusesAnUnboundedRetryPolicy(int $attempts, int $base, int $cap, int $budget): void
-    {
+    public function testRefusesAnUnboundedRetryPolicy(
+        int $attempts,
+        int $base,
+        int $cap,
+        int $budget,
+        string $reason,
+    ): void {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($reason);
 
         new RetryPolicy($attempts, $base, $cap, $budget);
     }

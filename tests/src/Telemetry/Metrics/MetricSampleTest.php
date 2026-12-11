@@ -42,6 +42,12 @@ final class MetricSampleTest extends AbstractTestCase
     {
         static::assertSame('counter', MetricType::Counter->value);
         static::assertSame('gauge', MetricType::Gauge->value);
-        static::assertSame('histogram', MetricType::Histogram->value);
+    }
+
+    public function testMetricTypeHasNoHistogram(): void
+    {
+        // Nothing emits a histogram: a bucketed one can return in 1.x as an added case of this open enum.
+        static::assertSame([MetricType::Counter, MetricType::Gauge], MetricType::cases());
+        static::assertNull(MetricType::tryFrom('histogram'));
     }
 }

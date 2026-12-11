@@ -12,6 +12,11 @@ namespace Waffle\Commons\Contracts\Data\Enum;
  * The backing value is the canonical SQL token; non-relational compilers (such
  * as Firestore, MongoDB, or GraphQL) translate the case into their own dialect
  * rather than reusing this string verbatim.
+ *
+ * Open set: a minor release may add a case; a compiler rejects a case it does
+ * not support with \InvalidArgumentException, as data's KeyValueCompiler does.
+ * Like takes an SQL LIKE pattern (`%` any run, `_` one character); case
+ * sensitivity follows the backend.
  */
 enum Operator: string
 {

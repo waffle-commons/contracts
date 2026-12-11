@@ -14,20 +14,22 @@ final class MatchedRouteTest extends AbstractTestCase
         $route = new MatchedRoute(
             className: 'App\\Controller\\UserController',
             method: 'show',
-            arguments: ['id' => ['type' => 'int']],
+            arguments: ['id' => 'int'],
             path: '/users/{id}',
             name: 'user.show',
             params: ['id' => '42'],
             priority: 10,
+            methods: ['GET', 'PUT'],
         );
 
         static::assertSame('App\\Controller\\UserController', $route->className);
         static::assertSame('show', $route->method);
-        static::assertSame(['id' => ['type' => 'int']], $route->arguments);
+        static::assertSame(['id' => 'int'], $route->arguments);
         static::assertSame('/users/{id}', $route->path);
         static::assertSame('user.show', $route->name);
         static::assertSame(['id' => '42'], $route->params);
         static::assertSame(10, $route->priority);
+        static::assertSame(['GET', 'PUT'], $route->methods);
     }
 
     public function testParamsDefaultsToEmptyArrayAndPriorityToZero(): void
@@ -42,6 +44,7 @@ final class MatchedRouteTest extends AbstractTestCase
 
         static::assertSame([], $route->params);
         static::assertSame(0, $route->priority);
+        static::assertSame([], $route->methods, 'no declared method: the route accepts every method');
     }
 
     public function testWithParamsReturnsNewInstanceAndLeavesOriginalUntouched(): void
@@ -49,10 +52,11 @@ final class MatchedRouteTest extends AbstractTestCase
         $original = new MatchedRoute(
             className: 'App\\Controller\\HomeController',
             method: 'index',
-            arguments: ['locale' => ['type' => 'string']],
+            arguments: ['locale' => 'string'],
             path: '/{locale}',
             name: 'home',
             priority: -1000,
+            methods: ['GET', 'HEAD'],
         );
 
         $hydrated = $original->withParams(['locale' => 'fr']);
@@ -66,5 +70,26 @@ final class MatchedRouteTest extends AbstractTestCase
         static::assertSame($original->path, $hydrated->path);
         static::assertSame($original->name, $hydrated->name);
         static::assertSame(-1000, $hydrated->priority, 'priority survives withParams() roundtrip');
+        static::assertSame(['GET', 'HEAD'], $hydrated->methods, 'methods survive withParams() roundtrip');
+    }
+
+    public function testWithParamsKeepsEveryOtherField(): void
+    {
+        $original = new MatchedRoute(
+            className: 'App\\Controller\\UserController',
+            method: 'show',
+            arguments: ['id' => 'int'],
+            path: '/users/{id}',
+            name: 'user.show',
+            params: ['id' => '1'],
+            priority: 7,
+            methods: ['GET'],
+        );
+
+        $hydrated = $original->withParams(['id' => '42']);
+
+        $expected = get_object_vars($original);
+        $expected['params'] = ['id' => '42'];
+        static::assertSame($expected, get_object_vars($hydrated));
     }
 }

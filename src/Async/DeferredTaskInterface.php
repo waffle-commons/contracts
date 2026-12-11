@@ -16,19 +16,26 @@ namespace Waffle\Commons\Contracts\Async;
 interface DeferredTaskInterface
 {
     /**
-     * Execute the deferred work.
+     * Execute the deferred work, synchronously and to completion.
      *
-     * Runs inside an isolated {@see \Fiber} so a thrown failure is logged and
-     * contained, never aborting sibling tasks. The runner is cooperative, not
-     * preemptive: a task is expected to run to completion (heavy/long work belongs
-     * in a real queue, bounded by the per-request deferral budget — not a timeout).
+     * A throw is caught and logged by the runner and never stops the other tasks
+     * of the request. The runner is cooperative, not preemptive: there is no
+     * timeout, so heavy or long work belongs in a real queue, bounded by the
+     * per-request deferral budget.
      *
-     * @throws \Throwable When the work fails (caught and isolated by the runner).
+     * A task does not call `Fiber::suspend()`, so a runner may run it without a
+     * Fiber. The containment is the runner's catch, not an isolation boundary: a
+     * task shares the worker's heap, globals and object graph.
+     *
+     * @throws \Throwable When the work fails; the runner catches and logs it.
      */
     public function run(): void;
 
     /**
      * Short, stable label used in logs and telemetry for this task.
+     *
+     * Should not throw: a runner labels a task whose name() throws by its class,
+     * and that failure never escapes the runner.
      */
     public function name(): string;
 }

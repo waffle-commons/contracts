@@ -17,5 +17,13 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 interface GlobalsFactoryInterface
 {
+    /**
+     * The request the SAPI is serving now.
+     *
+     * Called once per request; reads the SAPI state afresh and keeps none of it.
+     *
+     * @throws \RuntimeException         When the request body cannot be read.
+     * @throws \InvalidArgumentException When the ambient request is malformed (method, URI or host).
+     */
     public function createFromGlobals(): ServerRequestInterface;
 }

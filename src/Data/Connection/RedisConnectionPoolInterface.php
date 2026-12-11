@@ -20,7 +20,7 @@ interface RedisConnectionPoolInterface extends ConnectionPoolInterface
      * Borrow a healthy Redis client lease from the pool.
      *
      * @throws \Waffle\Commons\Contracts\Data\Exception\DatabaseExceptionInterface
-     *         When no healthy client can be established.
+     *         When the pool is saturated or no healthy client can be established.
      */
     #[\Override]
     public function acquire(): RedisConnectionInterface;
