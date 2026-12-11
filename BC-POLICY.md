@@ -318,7 +318,9 @@ contracts.
   OAuth transaction codec, the WebAuthn decoy secret, each API key) must pass the key-material rule of
   utils' `Security\KeyMaterial::isStrong()`: at least 32 bytes of key material once hex or base64 is
   decoded, at least 10 distinct bytes, no repeated 8-byte sequence and no `changeme`. A weaker one
-  throws `MissingAuthSecretException` at construction.
+  throws `MissingAuthSecretException` at construction. `WebAuthnLibAdapter` refuses a passkey ceremony
+  run in a cross-origin iframe (`crossOrigin` set to true, or a `topOrigin`) at registration and at
+  login.
 - **cache.** One JSON codec for every backend; a TTL of 0 or less deletes the entry; `compute()` on Redis
   needs the EVAL command, and a `compute()` callback that returns an object fails.
 - **console.** Usage errors and unknown commands exit 64; `security:audit` and `security:compare-audit`
