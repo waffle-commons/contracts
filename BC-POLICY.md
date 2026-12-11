@@ -311,9 +311,14 @@ contracts.
   next round, for at most `MAX_ROUNDS` (8) rounds, and a task still pending after the last round is
   logged and dropped at reset. The budget (`DEFAULT_BUDGET`, 64 tasks) counts every task accepted since
   the last reset, across the rounds, so one request runs at most that many deferred tasks.
-- **auth.** `BasicAuthenticator` bounds its Argon2 options (memory ≤ 262144 KiB, time ≤ 8, threads
-  ≤ 16): an out-of-range configuration throws `InvalidCredentialConfigurationException` at
-  construction. Operators with larger costs must lower them.
+- **auth.** `BasicAuthenticator` bounds the hashes it is given (bcrypt cost 4 to 14, SHA-crypt rounds
+  up to 1,000,000, Argon2 memory ≤ 262144 KiB, time ≤ 8, threads ≤ 16): an out-of-range hash throws
+  `InvalidCredentialConfigurationException` at construction, so re-hash a credential above a cap
+  before upgrading. Every secret auth is given (the JWT HS keys, the bridge signer and verifier, the
+  OAuth transaction codec, the WebAuthn decoy secret, each API key) must pass the key-material rule of
+  utils' `Security\KeyMaterial::isStrong()`: at least 32 bytes of key material once hex or base64 is
+  decoded, at least 10 distinct bytes, no repeated 8-byte sequence and no `changeme`. A weaker one
+  throws `MissingAuthSecretException` at construction.
 - **cache.** One JSON codec for every backend; a TTL of 0 or less deletes the entry; `compute()` on Redis
   needs the EVAL command, and a `compute()` callback that returns an object fails.
 - **console.** Usage errors and unknown commands exit 64; `security:audit` and `security:compare-audit`
@@ -326,26 +331,34 @@ contracts.
 - **http-client.** The SSRF guard is on by default; proxies set in the environment are ignored; only 502,
   503 and 504 open the circuit breaker; numeric IPv4 shorthands are refused; the retry and breaker
   ceilings are the contract's (§2). `Resilience\Settlement` is `@internal`.
-- **openapi.** `ApiDocsMiddleware` serves nothing unless `enabled` is true (it defaults to false);
+- **openapi.** `ApiDocsMiddleware` takes an `enabled` flag (it defaults to true): when it is false, both
+  documentation paths fall through to the pipeline, and the template apps pass `enabled: $debug`.
   `PropertyAttributes` is `@internal`.
 - **queue.** `acknowledge()` and `release()` return false for a delivery that is no longer in flight,
   which `queue:work` reports as settled elsewhere; testing's `InMemoryQueue` returns false instead of
-  throwing.
+  throwing. A queue name keeps to letters, digits, `.`, `_` and `-`, at most 200, and `failed` is
+  reserved: any other name throws `InvalidQueueNameException`. `EnvelopeCodec`'s optional signing key
+  must pass the key-material rule (see auth).
 - **routing.** Paths match exactly; a duplicate route stops the boot; the route trie format is 2, so
   compiled routes are regenerated; `Router::$routes` is read-only from outside (`public private(set)`).
 - **runtime.** `WaffleRuntime` catches a throw from `emit()` or `terminate()`, reports it to an optional
   PSR-3 logger and keeps serving; a failed `reset()` still ends the worker.
-- **security.** CSRF tokens issued before 0.1.0-beta8 stop validating.
-- **serializer.** `CompiledNormalizerLoader` refuses a compiled build the worker could rewrite, unless
-  `requireWriteProtected` is false (it defaults to true).
+- **security.** CSRF tokens issued before 0.1.0-beta8 stop validating. `CsrfTokenManager`'s secret must
+  pass the key-material rule (see auth), else `InvalidArgumentException` at construction.
+- **serializer.** `CompiledNormalizerLoader` loads only the files that `serializer-manifest.json` names,
+  each matching its digest: a build from 0.1.0-beta7 has no manifest, so regenerate it
+  (`serializer:compile`). With `requireWriteProtected` (it defaults to false), it also refuses a build
+  the worker could rewrite. A build it does not load leaves the interpreted serializer in place, with a
+  warning.
 - **waffle.** `AbstractKernel::boot()` reads the environment from `waffle.env`, then `APP_ENV`, then falls
   back to `prod`.
-- **Boot refusals.** The application refuses to boot with metrics or probe tokens shorter than 32 bytes,
-  an empty trusted-hosts list (pipeline's `TrustedHostMiddleware` refuses one unless `allowEmpty` is
-  true, and it defaults to false), a writable compiled-container artefact outside the dev and test
-  environments, an unusable `app.yaml`, an `#[AsEventListener]` it cannot resolve, or a container the
-  kernel cannot lock (one that does not implement `Container\LockableContainerInterface` from
-  contracts).
+- **Boot refusals.** The boot stops on a metrics or probe token that fails the key-material rule (see
+  auth), an `#[AsEventListener]` the provider cannot resolve, or a container the kernel cannot lock (one
+  that does not implement `Container\LockableContainerInterface` from contracts). Pipeline's
+  `TrustedHostMiddleware` refuses an empty trusted-hosts list when it is built with `allowEmpty: false`
+  (the parameter defaults to true). The template apps pass false outside the dev and test environments,
+  where they also refuse an unusable `app.yaml`. Outside dev and test, the kernel does not load a
+  compiled container the worker could rewrite: it logs a warning and boots on the reflection container.
 - **Error responses.** Every 401 carries a `WWW-Authenticate` challenge, while a voter's denial of an
   anonymous caller stays 403. The 422 title is `Unprocessable Content`, and 506 and 510 have titles. The
   rate limiter's 429 and 503 bodies are complete `application/problem+json` documents, and the metrics
