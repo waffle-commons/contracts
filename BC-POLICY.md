@@ -335,7 +335,9 @@ contracts.
   compiled by 0.1.0-beta7 (`container:compile`).
 - **data.** `save()` persists whether or not the record exists: SQL compiles an upsert per dialect, and
   GraphQL inserts with `on_conflict`.
-- **http.** The `AbstractMessage` constructor is protected; `Uri` refuses numeric IPv4 shorthand hosts.
+- **http.** The `AbstractMessage` constructor is protected; `Uri` refuses numeric IPv4 shorthand hosts,
+  and a `Host` header that holds one leaves the request without a host. The reason phrases of 413 and
+  422 are RFC 9110's (`Content Too Large`, `Unprocessable Content`).
   `GlobalsFactory` decodes a posted JSON body only up to 1 MiB and 64 levels, both its constructor's to
   change; past them, the parsed body is `null` and `waffle.body_error` is set (§7).
 - **http-client.** The SSRF guard is on by default; proxies set in the environment are ignored; only 502,
@@ -358,21 +360,21 @@ contracts.
   pass the key-material rule (see auth), else `InvalidArgumentException` at construction.
 - **serializer.** `CompiledNormalizerLoader` loads only the files that `serializer-manifest.json` names,
   each matching its digest: a build from 0.1.0-beta7 has no manifest, so regenerate it
-  (`serializer:compile`). With `requireWriteProtected` (it defaults to false), it also refuses a build
-  the worker could rewrite. A build it does not load leaves the interpreted serializer in place, with a
-  warning.
+  (`serializer:compile`). It also refuses a build the worker could rewrite, unless it is built with
+  `requireWriteProtected: false` (the parameter defaults to true). A build it does not load leaves the
+  interpreted serializer in place, with a warning.
 - **waffle.** `AbstractKernel::boot()` reads the environment from `waffle.env`, then `APP_ENV`, then falls
   back to `prod`. Without a serializer, a `#[Dto]` parameter answers 400 for a malformed JSON body, where
   it answered 422, and 413 for one the request factory found too long.
 - **Boot refusals.** The boot stops on a metrics or probe token that fails the key-material rule (see
   auth), an `#[AsEventListener]` the provider cannot resolve, or a container the kernel cannot lock (one
   that does not implement `Container\LockableContainerInterface` from contracts). Pipeline's
-  `TrustedHostMiddleware` refuses an empty trusted-hosts list when it is built with `allowEmpty: false`
-  (the parameter defaults to true). The template apps pass false outside the dev and test environments,
-  where they also refuse an unusable `app.yaml`. Outside dev and test, the kernel does not load a
-  compiled container the worker could rewrite: it logs a warning and boots on the reflection container.
+  `TrustedHostMiddleware` refuses an empty trusted-hosts list unless it is built with `allowEmpty: true`
+  (the parameter defaults to false), which the template apps pass in the dev and test environments
+  only. Outside them, they also refuse an unusable `app.yaml`, and the kernel does not load a compiled
+  container the worker could rewrite: it logs a warning and boots on the reflection container.
 - **Error responses.** Every 401 carries a `WWW-Authenticate` challenge, while a voter's denial of an
   anonymous caller stays 403. The 422 title is `Unprocessable Content`, and 506 and 510 have titles. The
-  rate limiter's 429 and 503 bodies are complete `application/problem+json` documents, and the metrics
-  endpoint's hidden 404 matches the router's. The CORS 403, the probe JSON and the runtime's last-resort
-  `text/plain` stay as they are, on purpose.
+  rate limiter's 429 and 503 bodies are complete `application/problem+json` documents. The metrics
+  endpoint hands a request it refuses to the application, so its path answers as any unknown path does.
+  The CORS 403, the probe JSON and the runtime's last-resort `text/plain` stay as they are, on purpose.
