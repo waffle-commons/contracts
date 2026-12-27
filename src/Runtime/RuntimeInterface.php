@@ -24,9 +24,11 @@ interface RuntimeInterface
      *
      * Failures:
      *  - a boot failure propagates, and no request is served;
-     *  - a request that cannot be built, and a kernel that throws, are answered by the runtime itself (a
-     *    last-resort 400 or 500) and do not propagate;
+     *  - a malformed request (the factory's \InvalidArgumentException) is answered by the runtime itself with a
+     *    last-resort 400; any other failure to build the request, and a kernel that throws, with a last-resort 500.
+     *    Neither propagates;
      *  - a throw from emit() or terminate() is caught, and the worker keeps serving;
+     *  - each failure the runtime contains is reported to its logger, when it has one;
      *  - a failed reset() propagates and ends the worker: state that could not be released must not reach the
      *    next request.
      *
