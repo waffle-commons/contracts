@@ -216,7 +216,8 @@ Outside contracts, stated here so that 1.x keeps them:
   `X-Wfl-` (`X-Wfl-Assert-User`, `X-Wfl-Webauthn-Ceremony`);
 - the environment variables `APP_ENV` and `APP_DEBUG`, without the `WAFFLE_` prefix;
 - `waffle.body_error`, a public request attribute: http's `GlobalsFactory` sets it to `malformed_json`
-  when a JSON body cannot be decoded;
+  when a JSON body cannot be decoded, and to `too_large` when it is longer than the factory decodes
+  (utils' `Http\RequestBodyError` holds the names);
 - the global `APP_ROOT` constant, which the waffle kernel reads when `waffle.paths.root` is not set,
   kept through 1.x; `waffle.paths.root` is the preferred key.
 
@@ -335,6 +336,8 @@ contracts.
 - **data.** `save()` persists whether or not the record exists: SQL compiles an upsert per dialect, and
   GraphQL inserts with `on_conflict`.
 - **http.** The `AbstractMessage` constructor is protected; `Uri` refuses numeric IPv4 shorthand hosts.
+  `GlobalsFactory` decodes a posted JSON body only up to 1 MiB and 64 levels, both its constructor's to
+  change; past them, the parsed body is `null` and `waffle.body_error` is set (§7).
 - **http-client.** The SSRF guard is on by default; proxies set in the environment are ignored; only 502,
   503 and 504 open the circuit breaker; numeric IPv4 shorthands are refused; the retry and breaker
   ceilings are the contract's (§2). `Resilience\Settlement` is `@internal`.
@@ -359,7 +362,8 @@ contracts.
   the worker could rewrite. A build it does not load leaves the interpreted serializer in place, with a
   warning.
 - **waffle.** `AbstractKernel::boot()` reads the environment from `waffle.env`, then `APP_ENV`, then falls
-  back to `prod`.
+  back to `prod`. Without a serializer, a `#[Dto]` parameter answers 400 for a malformed JSON body, where
+  it answered 422, and 413 for one the request factory found too long.
 - **Boot refusals.** The boot stops on a metrics or probe token that fails the key-material rule (see
   auth), an `#[AsEventListener]` the provider cannot resolve, or a container the kernel cannot lock (one
   that does not implement `Container\LockableContainerInterface` from contracts). Pipeline's
