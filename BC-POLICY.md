@@ -280,6 +280,8 @@ These are component symbols, outside the promise of §2, listed so that applicat
 - async: `Exception\InvalidBudgetException::budget()`; read its `$budget` property.
 - auth: `WebAuthn\WebAuthnChallengeStoreInterface`, now an empty extension of the contract
   `Waffle\Commons\Contracts\Auth\WebAuthn\WebAuthnChallengeStoreInterface`; type against the contract.
+  `WebAuthn\WebAuthnCeremony::finishRegistration()`; use `completeRegistration()`, which replays the
+  options the server kept. `Codec\Base64Url`; use utils' `Codec\Base64Url`.
 - config: `Trait\ParserTrait`; `DotEnv`'s handling of the unprefixed `DEBUG` variable (use `APP_DEBUG`).
 - console: `Input\ArgvInput::bindArgumentNames()`; use `Console\InputInterface::withArgumentNames()`
   from contracts, which returns a bound copy.
@@ -287,7 +289,8 @@ These are component symbols, outside the promise of §2, listed so that applicat
   `HttpClient\TimeoutPolicy::DEFAULT_CONNECT_MS` and `DEFAULT_TOTAL_MS` from contracts);
   `Resilience\RetryingClient::MAX_BUDGET_MS` (use `HttpClient\RetryPolicy::MAX_BUDGET_MS` from
   contracts).
-- routing: `Trait\RequestTrait`, `Router::$directory`, `Router::$files`, the `$_container` parameter of
+- routing: `Trait\RequestTrait`, `Router::$directory`, `Router::$files`, the `$cache` parameter of
+  `Router::__construct()`, no longer used (pass `tracer:` by name), the `$_container` parameter of
   `RouteDiscoverer::discover()`, and `Attribute\Argument`.
 - runtime: `Audit\ProcessAuditRunner::openProcess()`, which the runner no longer calls, so an override
   is ignored (override `startProcess()` instead); `Exception\ValidationException`.
@@ -318,7 +321,9 @@ contracts.
   OAuth transaction codec, the WebAuthn decoy secret, each API key) must pass the key-material rule of
   utils' `Security\KeyMaterial::isStrong()`: at least 32 bytes of key material once hex or base64 is
   decoded, at least 10 distinct bytes, no repeated 8-byte sequence and no `changeme`. A weaker one
-  throws `MissingAuthSecretException` at construction. `WebAuthnLibAdapter` refuses a passkey ceremony
+  throws `MissingAuthSecretException` at construction, and so does an `RS256` key given to
+  `StaticKeyResolver` that is not an RSA key of at least 2048 bits. While a JWKS provider is down,
+  `JwksKeyResolver` asks it again once every 10 seconds. `WebAuthnLibAdapter` refuses a passkey ceremony
   run in a cross-origin iframe (`crossOrigin` set to true, or a `topOrigin`) at registration and at
   login.
 - **cache.** One JSON codec for every backend; a TTL of 0 or less deletes the entry; `compute()` on Redis
@@ -341,8 +346,9 @@ contracts.
   throwing. A queue name keeps to letters, digits, `.`, `_` and `-`, at most 200, and `failed` is
   reserved: any other name throws `InvalidQueueNameException`. `EnvelopeCodec`'s optional signing key
   must pass the key-material rule (see auth).
-- **routing.** Paths match exactly; a duplicate route stops the boot; the route trie format is 2, so
-  compiled routes are regenerated; `Router::$routes` is read-only from outside (`public private(set)`).
+- **routing.** Paths match exactly; a duplicate route stops the boot; the router reads its routes from
+  the code at every worker boot and uses no cache; the route trie format is 2, so compiled routes are
+  regenerated; `Router::$routes` is read-only from outside (`public private(set)`).
 - **runtime.** `WaffleRuntime` catches a throw from `emit()` or `terminate()`, reports it to an optional
   PSR-3 logger and keeps serving; a failed `reset()` still ends the worker.
 - **security.** CSRF tokens issued before 0.1.0-beta8 stop validating. `CsrfTokenManager`'s secret must
