@@ -341,8 +341,8 @@ contracts.
 - **http-client.** The SSRF guard is on by default; proxies set in the environment are ignored; only 502,
   503 and 504 open the circuit breaker; numeric IPv4 shorthands are refused; the retry and breaker
   ceilings are the contract's (§2). `Resilience\Settlement` is `@internal`.
-- **openapi.** `ApiDocsMiddleware` takes an `enabled` flag (it defaults to true): when it is false, both
-  documentation paths fall through to the pipeline, and the template apps pass `enabled: $debug`.
+- **openapi.** `ApiDocsMiddleware` takes an `enabled` flag, false by default: unless it is true, both
+  documentation paths fall through to the pipeline. The template apps pass `enabled: $debug`.
   `PropertyAttributes` is `@internal`.
 - **queue.** `acknowledge()` and `release()` return false for a delivery that is no longer in flight,
   which `queue:work` reports as settled elsewhere; testing's `InMemoryQueue` returns false instead of
