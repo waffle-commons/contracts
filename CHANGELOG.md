@@ -106,6 +106,7 @@ Released in lockstep with the Waffle Commons umbrella tag.
 - Documentation only for `Attribute\Dto` (the three things it drives: controller argument hydration, `serializer:compile`, the `openapi:generate` schema), for `Enum\Failsafe` (a closed set: no case is added in 1.x) and for `Constant\Constant` (members grouped by role).
 - CI: TruffleHog v3.100.1 (pinned with its `version:` input), igor-php 0.11.0 (pinned for every step of the igor job), Composer 2.11.2 and the Codecov CLI v11.3.2, each a fixed release.
 - Development dependencies: PHPUnit 12.5.45, psalm 6.21.4, igor-php `^0.11.0` and mago `^1.61`. `phpunit.xml` drops `cacheResult`, the PHPUnit 12.5 default.
+- `composer igor` runs `scripts/igor-pinned.sh`: igor-php 0.11.0, the release pinned there, kept in `vendor/` after its first download.
 - `igor.json`: `Psr\` is back among the safe namespaces, which igor's own defaults include.
 
 ### Deprecated
@@ -144,6 +145,7 @@ Each is removed in `1.0.0-RC1`. Class constants carry the native `#[\Deprecated]
 - S-B1-08 (LOW, queue).
 - S-A04-07 (LOW, contracts).
 - S-A03-04 (LOW, contracts).
+- Second audit, S-A03-01 (MEDIUM, skeleton).
 
 ### Documentation
 - `CircuitBreaker\Event\CircuitStateChanged::$circuit` is documented as the circuit's name: the upstream origin, followed by a space and a group when the breaker splits that origin into several circuits (`https://api.example.com:443 reports`). It read as the origin alone (GW-12, found by the EcoShield gateway's trial of circuit groups).
