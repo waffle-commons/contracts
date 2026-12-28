@@ -323,6 +323,8 @@ contracts.
 
 ### 8.3 Behaviour changes in components
 
+- **Every component** requires PHP `^8.5.14` (was `^8.5`), the security release of December 2026: Composer
+  refuses to install beta8 on an older one.
 - **async.** `DeferredTaskRunner::run()` drains in rounds: a task deferred while a round runs goes to the
   next round, for at most `MAX_ROUNDS` (8) rounds, and a task still pending after the last round is
   logged and dropped at reset. The budget (`DEFAULT_BUDGET`, 64 tasks) counts every task accepted since
