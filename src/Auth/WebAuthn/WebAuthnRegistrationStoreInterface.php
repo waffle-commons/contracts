@@ -18,7 +18,8 @@ namespace Waffle\Commons\Contracts\Auth\WebAuthn;
  *
  * Implementations MUST:
  *
- *  - return the options at most once (a second `take()` of the same id is null);
+ *  - return the options at most once (a second `take()` of the same id is null,
+ *    the read and the removal being one atomic step);
  *  - expire them, returning null once their time-to-live has passed (no longer
  *    than the options' own `timeout`; five minutes is a sensible ceiling).
  */

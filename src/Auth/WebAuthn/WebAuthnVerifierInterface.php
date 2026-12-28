@@ -68,6 +68,11 @@ interface WebAuthnVerifierInterface
      * Verify the authenticator's assertion response against the issued options
      * and the stored credential, returning the new signature counter to persist.
      *
+     * An implementation compares the user handle the client asserts with the
+     * credential's only once the signature holds. Refused earlier, a wrong handle
+     * would tell a registered credential id from an unknown one, which the
+     * authenticator verifies against a key nobody uses.
+     *
      * @throws InvalidWebAuthnAssertionExceptionInterface When assertion
      *         verification fails (bad challenge, origin, signature, or a
      *         non-monotonic signature counter signalling a cloned authenticator).
