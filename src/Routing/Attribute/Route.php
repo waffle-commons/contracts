@@ -9,8 +9,8 @@ use Attribute;
 /**
  * Declares a route: on a controller class, what its routes share; on one of its methods, the route itself.
  *
- * Route discovery reads only a class that carries `#[Route]`, and makes one route of each of its methods that
- * carries one:
+ * Route discovery makes one route of each method that carries `#[Route]`. The class must carry one too, or discovery
+ * refuses it rather than lose the route:
  *  - the class-level attribute gives the path prefix, the name prefix and the default priority; its `methods` are
  *    ignored;
  *  - the method-level attribute gives the rest of the path (joined to the prefix with a single `/`), the HTTP

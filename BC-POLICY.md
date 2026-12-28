@@ -363,9 +363,10 @@ contracts.
   throwing. A queue name keeps to letters, digits, `.`, `_` and `-`, at most 200, and `failed` is
   reserved: any other name throws `InvalidQueueNameException`. `EnvelopeCodec`'s optional signing key
   must pass the key-material rule (see auth).
-- **routing.** Paths match exactly; a duplicate route stops the boot; the router reads its routes from
-  the code at every worker boot and uses no cache; `Router::$routes` is read-only from outside
-  (`public private(set)`).
+- **routing.** Paths match exactly; a duplicate route stops the boot, and so does a method that carries
+  `#[Route]` in a class that does not (`MissingClassRouteException`; the route was ignored); the router
+  reads its routes from the code at every worker boot and uses no cache; `Router::$routes` is read-only
+  from outside (`public private(set)`).
 - **runtime.** `WaffleRuntime` catches a throw from `emit()` or `terminate()`, reports it to an optional
   PSR-3 logger and keeps serving; a failed `reset()` still ends the worker.
 - **security.** CSRF tokens issued before 0.1.0-beta8 stop validating. `CsrfTokenManager`'s secret must
