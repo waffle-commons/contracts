@@ -161,7 +161,7 @@ Every concrete waffle-commons component **must** depend on `waffle-commons/contr
 
 ## 🧭 Architectural boundary (`mago guard`)
 
-`contracts` is the **root** of the ecosystem, so its own perimeter (enforced by `vendor/bin/mago guard`, bundled into `composer mago`, zero baselines — see [`mago.toml`](./mago.toml) `[guard.perimeter]`) is the strictest of all: production code under `Waffle\Commons\Contracts` may depend **only** on:
+`contracts` is the **root** of the ecosystem, so its own perimeter (enforced by `composer guard`, bundled into `composer mago`, zero baselines — see [`mago.toml`](./mago.toml) `[guard.perimeter]`) is the strictest of all: production code under `Waffle\Commons\Contracts` may depend **only** on:
 
 - `Waffle\Commons\Contracts\**` — itself
 - `Psr\**` — PSR interfaces

@@ -147,7 +147,7 @@ security fix may raise a security floor (§2), and says so.
 - add a case to an open enum (§6);
 - deprecate a symbol (§4);
 - clarify a docblock without adding an obligation for implementers or a precondition for callers;
-- raise the minimum PHP version (contracts requires `^8.5.13` today) or require a new PHP extension,
+- raise the minimum PHP version (contracts requires `^8.5.14` today) or require a new PHP extension,
   when the CHANGELOG announces it.
 
 **Only a major release (x.0.0)** may:
