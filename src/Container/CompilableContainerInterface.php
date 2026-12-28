@@ -9,6 +9,9 @@ namespace Waffle\Commons\Contracts\Container;
  *
  * @internal Build-time seam between a container and the AOT compiler (RFC-019, container:compile). Not covered by
  *           the BC promise (BC-POLICY.md).
+ *
+ * @deprecated since 0.1.0-beta8: the compiled container is retired (RFC-019), nothing replaces this seam; removed in
+ *             1.0.0-RC1.
  */
 interface CompilableContainerInterface extends ContainerInterface
 {

@@ -46,6 +46,7 @@ final class ContainerContractsTest extends AbstractTestCase
         static::assertFalse(new ReflectionClass(ContainerInterface::class)->hasMethod('lock'));
     }
 
+    /** @deprecated since 0.1.0-beta8: tests a deprecated seam; removed with it in 1.0.0-RC1 */
     public function testTheCompilerMapIsAnInternalCapability(): void
     {
         $compilable = new ReflectionClass(CompilableContainerInterface::class);
@@ -53,14 +54,17 @@ final class ContainerContractsTest extends AbstractTestCase
         static::assertTrue($compilable->isSubclassOf(ContainerInterface::class));
         static::assertSame('array', (string) $compilable->getMethod('classDefinitions')->getReturnType());
         static::assertStringContainsString('@internal', (string) $compilable->getDocComment());
+        static::assertStringContainsString('@deprecated since 0.1.0-beta8', (string) $compilable->getDocComment());
     }
 
+    /** @deprecated since 0.1.0-beta8: tests a deprecated marker; removed with it in 1.0.0-RC1 */
     public function testTheCompiledArtefactMarkerIsInternal(): void
     {
         $compiled = new ReflectionClass(CompiledContainerInterface::class);
 
         static::assertTrue($compiled->isSubclassOf(ContainerInterface::class));
         static::assertStringContainsString('@internal', (string) $compiled->getDocComment());
+        static::assertStringContainsString('@deprecated since 0.1.0-beta8', (string) $compiled->getDocComment());
     }
 
     public function testOneCatchOnTheContainerFailureTakesANotFound(): void

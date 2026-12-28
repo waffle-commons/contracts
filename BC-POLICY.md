@@ -240,6 +240,7 @@ say "from contracts".
 | `Constant\Constant::QUESTIONMARK`, `DEFAULT`, `DEFAULT_DATA`, `WEB`, `REQUEST_URI`, `TYPE_STRING`, `TYPE_INT`, `DS_STORE` | Generic literals that nothing reads. |
 | `Constant\Constant::METHOD_GET`, `METHOD_POST` | `Routing\Constant::METHOD_GET` and `Routing\Constant::METHOD_POST`. |
 | `Constant\Constant::ATTR_CONTROLLER`, `CONTROLLER` | Nothing writes a `_controller` attribute: routing publishes `ATTR_CLASSNAME` (`_classname`). |
+| `Container\CompilableContainerInterface`, `Container\CompiledContainerInterface` | Both `@internal`: the compiled container is retired (§8.2), and nothing replaces it. |
 | `Controller\BaseControllerInterface` | An empty marker that nothing reads; the `Controller` namespace goes with it. |
 | `Http\ServerRequestFactoryInterface` | PSR-17's `Psr\Http\Message\ServerRequestFactoryInterface`. |
 | `Reactive\Attribute\Broadcast`, `Reactive\BroadcastBufferInterface`, `Reactive\BroadcastTransportInterface`, `Reactive\MutationRecord` | The write-hook broadcast (REACTIVE-01) does not ship in 1.0; a hub-tested design is planned for 1.1. Until then, push server-sent events from an explicitly dispatched event. |
@@ -285,23 +286,34 @@ These are component symbols, outside the promise of §2, listed so that applicat
   options the server kept. `Codec\Base64Url`; use utils' `Codec\Base64Url`.
 - config: `Trait\ParserTrait`; `DotEnv`'s handling of the unprefixed `DEBUG` variable (use `APP_DEBUG`).
 - console: `Input\ArgvInput::bindArgumentNames()`; use `Console\InputInterface::withArgumentNames()`
-  from contracts, which returns a bound copy.
+  from contracts, which returns a bound copy. The `container:compile` and `route:compile` commands
+  (`Command\ContainerCompileCommand`, `Command\RouteCompileCommand`), with
+  `Compiler\ContainerCompiler` and `Exception\CompilerException`: see below.
+- container: `Container::classDefinitions()` and `Container::memoise()`.
 - http-client: `Client::CONNECT_TIMEOUT_MS` and `Client::TIMEOUT_MS` (use
   `HttpClient\TimeoutPolicy::DEFAULT_CONNECT_MS` and `DEFAULT_TOTAL_MS` from contracts);
   `Resilience\RetryingClient::MAX_BUDGET_MS` (use `HttpClient\RetryPolicy::MAX_BUDGET_MS` from
   contracts).
 - routing: `Trait\RequestTrait`, `Router::$directory`, `Router::$files`, the `$cache` parameter of
   `Router::__construct()`, no longer used (pass `tracer:` by name), the `$_container` parameter of
-  `RouteDiscoverer::discover()`, and `Attribute\Argument`.
+  `RouteDiscoverer::discover()`, `Attribute\Argument`, and the export of the route trie:
+  `Trie\RouteTrie::toArray()`, `fromArray()`, `isCompatible()` and `FORMAT`, with
+  `Exception\IncompatibleRouteTrieException`.
 - runtime: `Audit\ProcessAuditRunner::openProcess()`, which the runner no longer calls, so an override
   is ignored (override `startProcess()` instead); `Exception\ValidationException`.
 - security: `Csrf\CsrfTokenManager::refresh()`, `revoke()` and `hasValid()`, with their interface methods
-  (§8.1).
+  (§8.1); `Container\SecureContainer::classDefinitions()`.
 - telemetry: `Support\Coerce`.
 - waffle: `Exception\ValidationException`, `Exception\RouteNotFoundException`,
-  `Exception\Container\NotFoundException`, `Exception\WaffleException::serialize()`, and the broadcast
+  `Exception\Container\NotFoundException`, `Exception\WaffleException::serialize()`, the broadcast
   implementation (`Reactive\RequestBroadcastBuffer`, `Reactive\Sse\SseBroadcastTransport`,
-  `Event\Listener\BroadcastFlushListener`).
+  `Event\Listener\BroadcastFlushListener`), `Factory\CompiledContainerLoader` and the
+  `waffle.paths.compiled_container` key.
+
+The compiled container and the exported route table go without a replacement. Behind the
+`SecureContainer` the kernel boots with, the compiled container handed every service back to the runtime
+container, and the router never read the exported table. Drop both commands from `bin/waffle` and from
+the image build, then delete the two files they wrote. `serializer:compile` and `WAFFLE_AOT=1` stay.
 
 For the two `ValidationException` copies, throw utils'
 `Waffle\Commons\Utils\Exception\ValidationException` and catch
@@ -331,8 +343,8 @@ contracts.
   needs the EVAL command, and a `compute()` callback that returns an object fails.
 - **console.** Usage errors and unknown commands exit 64; `security:audit` and `security:compare-audit`
   exit 1 on findings, as `igor:audit` does; `help <command>` prints a command's synopsis and help.
-- **container.** `Container::get()` refuses a factory result that is not an object: rebuild a container
-  compiled by 0.1.0-beta7 (`container:compile`).
+- **container.** `Container::get()` refuses a factory result that is not an object. A container compiled by
+  0.1.0-beta7 stops a worker started with `WAFFLE_AOT=1`: delete it (§8.2).
 - **data.** `save()` persists whether or not the record exists: SQL compiles an upsert per dialect, and
   GraphQL inserts with `on_conflict`.
 - **http.** The `AbstractMessage` constructor is protected; `Uri` refuses numeric IPv4 shorthand hosts,
@@ -352,8 +364,8 @@ contracts.
   reserved: any other name throws `InvalidQueueNameException`. `EnvelopeCodec`'s optional signing key
   must pass the key-material rule (see auth).
 - **routing.** Paths match exactly; a duplicate route stops the boot; the router reads its routes from
-  the code at every worker boot and uses no cache; the route trie format is 2, so compiled routes are
-  regenerated; `Router::$routes` is read-only from outside (`public private(set)`).
+  the code at every worker boot and uses no cache; `Router::$routes` is read-only from outside
+  (`public private(set)`).
 - **runtime.** `WaffleRuntime` catches a throw from `emit()` or `terminate()`, reports it to an optional
   PSR-3 logger and keeps serving; a failed `reset()` still ends the worker.
 - **security.** CSRF tokens issued before 0.1.0-beta8 stop validating. `CsrfTokenManager`'s secret must
