@@ -113,6 +113,9 @@ standards type a cached value as `mixed`. Until 1.0.0-RC1 removes it, the deprec
   `@deprecated since <version>: <reason>; use <replacement>; removed in <version>`. On an interface method the attribute
   compiles but never fires, because every call reaches the implementation: the interface method takes
   the docblock tag, and the implementing method in the component takes the attribute.
+  One exception: a method the framework itself still calls until its removal has the docblock tag alone, because
+  the attribute would fire on the framework's own calls. The caller tells the user instead: `container:compile` on
+  its error output, the kernel in its log when it loads a compiled container.
 - **Where it is announced.** In the CHANGELOG of the package that holds the symbol and in this file
   (§8), with the version that deprecated it and its replacement. Before a release that removes
   deprecated symbols, the removal pass searches for both markers, the attribute and the docblock tag.
