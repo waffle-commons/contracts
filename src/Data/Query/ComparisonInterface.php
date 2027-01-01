@@ -27,6 +27,11 @@ interface ComparisonInterface
      * The operand list: exactly one entry for scalar operators, one or more for
      * set operators.
      *
+     * A null operand is valid only with Equal and NotEqual, where it means
+     * IS NULL and IS NOT NULL on every backend; a compiler rejects a null
+     * operand with any other operator, or on a backend without null tests, with
+     * \InvalidArgumentException.
+     *
      * @var list<int|float|string|bool|null>
      */
     public array $values { get; }

@@ -7,6 +7,9 @@ namespace Waffle\Commons\Contracts\Telemetry\Enum;
 /**
  * The relationship between a span and its parent/children, mirroring the
  * OpenTelemetry `SpanKind`. Drives how a backend renders the trace tree.
+ *
+ * A closed enum: these five cases are OpenTelemetry's complete set, frozen for
+ * v1.x, so an implementation may match on it exhaustively.
  */
 enum SpanKind: string
 {

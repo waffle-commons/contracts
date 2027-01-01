@@ -22,6 +22,9 @@ interface DataWarmerInterface
      *
      * @return list<string> Human-readable descriptors of the warmed artifacts
      *                      (e.g. `4 compiled SQR tree(s) → var/cache/data-warmup.php`).
+     *
+     * @throws \Waffle\Commons\Contracts\Data\Exception\DatabaseExceptionInterface
+     *         When an artifact cannot be compiled or published.
      */
     public function warmUp(): array;
 }

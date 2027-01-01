@@ -13,6 +13,9 @@ use Waffle\Commons\Contracts\Console\Exception\CommandNotFoundExceptionInterface
  * exposed by the `waffle` binary. Per RFC-012, commands are registered explicitly
  * at bootstrap (no auto-discovery magic) and resolve their dependencies through
  * the Container.
+ *
+ * @internal The console component's application shape (RFC-012); the waffle binaries build console's
+ *           ConsoleApplication directly. Not covered by the BC promise (BC-POLICY.md).
  */
 interface ConsoleApplicationInterface
 {

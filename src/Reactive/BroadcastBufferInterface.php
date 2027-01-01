@@ -15,6 +15,9 @@ use Waffle\Commons\Contracts\Service\ResettableInterface;
  * records over a {@see BroadcastTransportInterface}. As request-scoped state the
  * buffer is {@see ResettableInterface}: the kernel empties it between requests so
  * mutations never bleed across the worker loop.
+ *
+ * @deprecated since 0.1.0-beta8: SPK-02's no-go verdict of 2026-12-05, a hub-tested design returns in 1.1; use an
+ *             explicit event dispatched through the PSR-14 dispatcher; removed in 1.0.0-RC1.
  */
 interface BroadcastBufferInterface extends ResettableInterface
 {

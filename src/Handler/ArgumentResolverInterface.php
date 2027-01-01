@@ -6,19 +6,31 @@ namespace Waffle\Commons\Contracts\Handler;
 
 use Psr\Http\Message\ServerRequestInterface;
 
+/**
+ * Resolves the arguments of a controller action before the dispatcher calls it.
+ */
 interface ArgumentResolverInterface
 {
     /**
      * Resolves arguments for a controller method.
      *
-     * @param string|object $controller The controller instance or class name.
+     * The dispatcher spreads the result into the call, so the list is positional: one entry per parameter of
+     * the action, in declaration order, default values included.
+     *
+     * @param object $controller The controller instance the dispatcher resolved.
      * @param string $method The method name.
      * @param ServerRequestInterface $request The current HTTP request.
-     * @param array<string, mixed> $routeParams Route parameters from the matched route.
-     * @return array<int, mixed> Resolved arguments in order.
+     * @param array<string, string> $routeParams The path values of the matched route, by parameter name.
+     *
+     * @return list<string|int|float|bool|array<array-key, string|int|float|bool|array|object|null>|object|null>
+     *         Resolved arguments in order.
+     *
+     * @throws \Waffle\Commons\Contracts\Exception\Validation\ValidationExceptionInterface When a route value or a
+     *         `#[Dto]` body cannot be coerced or hydrated (the error renderer answers 422).
+     * @throws \RuntimeException When a parameter has no source.
      */
     public function resolve(
-        string|object $controller,
+        object $controller,
         string $method,
         ServerRequestInterface $request,
         array $routeParams,

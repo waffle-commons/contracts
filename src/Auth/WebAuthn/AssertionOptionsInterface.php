@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Waffle\Commons\Contracts\Auth\WebAuthn;
 
+use Waffle\Commons\Contracts\Auth\WebAuthn\Exception\WebAuthnExceptionInterface;
+
 /**
  * Server-issued options for a WebAuthn authentication (assertion) ceremony
  * (AUTH-01).
@@ -23,9 +25,13 @@ interface AssertionOptionsInterface
     public function challenge(): string;
 
     /**
-     * The options as a JSON-serializable associative array.
+     * The options as a JSON-serializable associative array: the members of the
+     * JSON object {@see self::toJson()} returns.
      *
-     * @return array<string, mixed>
+     * @return array<string, scalar|array|null>
+     *
+     * @throws WebAuthnExceptionInterface When the stored options are not a
+     *         decodable JSON object.
      */
     public function toArray(): array;
 

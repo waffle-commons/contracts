@@ -26,14 +26,20 @@ use Waffle\Commons\Contracts\Data\Mapper\DataMapperInterface;
 interface WritableRepositoryInterface extends RepositoryInterface
 {
     /**
-     * Persist an entity, choosing INSERT vs UPDATE by its mapped identity: a
-     * null identity (see {@see DataMapperInterface::identify()}) inserts a new
-     * record; a non-null identity updates (or upserts) the matching record.
+     * Persist an entity by its mapped identity (see
+     * {@see DataMapperInterface::identify()}): a null identity inserts a new
+     * record; a non-null identity persists the entity whether or not a record
+     * with that identity exists.
+     *
+     * An implementation that cannot upsert throws a DatabaseExceptionInterface
+     * when nothing was written: save() never returns without persisting. A
+     * backend-assigned identity (null-identity insert) is not reported: give the
+     * entity a client-generated identity when the caller needs it.
      *
      * @param T $entity
      *
      * @throws \Waffle\Commons\Contracts\Data\Exception\DatabaseExceptionInterface
-     *         When the backend write fails.
+     *         When the backend write fails, or nothing was written.
      */
     public function save(object $entity): void;
 

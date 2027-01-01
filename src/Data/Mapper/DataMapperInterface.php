@@ -42,7 +42,7 @@ interface DataMapperInterface
     /**
      * Extract the entity's identity, or null when it has none yet (which makes
      * {@see \Waffle\Commons\Contracts\Data\Repository\WritableRepositoryInterface::save()}
-     * perform an INSERT rather than an UPDATE).
+     * insert a new record; a non-null identity makes it upsert).
      *
      * @param T $entity
      */

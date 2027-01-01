@@ -7,10 +7,9 @@ namespace Waffle\Commons\Contracts\Cache;
 use Psr\Cache\CacheItemPoolInterface as PsrCacheItemPoolInterface;
 
 /**
- * Waffle marker over PSR-6 (RFC-013).
+ * Waffle marker over PSR-6 (RFC-013), the twin of CacheInterface.
  *
- * Provided so future Waffle-specific decorators (tags, cache-warming hooks)
- * can be layered without modifying the PSR-6 contract itself. Initially adds
- * no methods — implementations are pure PSR-6 pools.
+ * It never gains a method in v1.x: a Waffle capability over PSR-6 (tags, warming) comes as a separate optional
+ * interface, as StampedeProtectionInterface does for PSR-16.
  */
 interface CacheItemPoolInterface extends PsrCacheItemPoolInterface {}

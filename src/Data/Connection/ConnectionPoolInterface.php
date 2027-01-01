@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Waffle\Commons\Contracts\Data\Connection;
 
+use Waffle\Commons\Contracts\Service\ResettableInterface;
+
 /**
- * Stateless, worker-safe pool of reusable backend connections.
+ * Worker-safe pool of reusable backend connections.
  *
  * Designed for FrankenPHP resident-worker mode: a small set of connections is
  * kept warm across requests instead of being opened and torn down per request.
@@ -16,11 +18,12 @@ namespace Waffle\Commons\Contracts\Data\Connection;
  *
  * Implementations MUST health-check a connection before dispensing it
  * ("heal-on-lease"): a dropped socket is transparently re-established so a single
- * dead connection never surfaces to the caller. Implementations are also expected
- * to implement {@see \Waffle\Commons\Contracts\Service\ResettableInterface} so the
- * kernel can roll back dangling transactions and recycle handles between requests.
+ * dead connection never surfaces to the caller.
+ *
+ * Worker-safe and resettable: reset() returns every borrowed lease to the idle
+ * set, rolls back any open transaction and ends any request scope.
  */
-interface ConnectionPoolInterface
+interface ConnectionPoolInterface extends ResettableInterface
 {
     /**
      * Borrow a healthy connection lease from the pool.
@@ -30,14 +33,18 @@ interface ConnectionPoolInterface
      * returned.
      *
      * @throws \Waffle\Commons\Contracts\Data\Exception\DatabaseExceptionInterface
-     *         When no healthy connection can be established.
+     *         When the pool is saturated or no healthy connection can be
+     *         established. An implementation may wait for a release first; data's
+     *         pools throw at once.
      */
     public function acquire(): ConnectionInterface;
 
     /**
      * Return a previously acquired lease to the idle set for later reuse.
      *
-     * Releasing a lease that did not originate from this pool is a no-op (fail-soft).
+     * The caller commits or rolls back any transaction it began on the lease
+     * before releasing it, and never uses or releases a lease again once
+     * released. Releasing a lease this pool did not issue is a no-op.
      */
     public function release(ConnectionInterface $connection): void;
 }

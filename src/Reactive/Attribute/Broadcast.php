@@ -19,6 +19,9 @@ use Attribute;
  * Because hooked properties cannot be `readonly` in PHP 8.5, this attribute
  * applies only to mutable-state DTOs (`final class` + `public private(set)`),
  * never to `final readonly` value objects.
+ *
+ * @deprecated since 0.1.0-beta8: SPK-02's no-go verdict of 2026-12-05, a hub-tested design returns in 1.1; use an
+ *             explicit event dispatched through the PSR-14 dispatcher; removed in 1.0.0-RC1.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class Broadcast

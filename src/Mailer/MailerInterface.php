@@ -18,6 +18,10 @@ interface MailerInterface
     /**
      * Sends an email now.
      *
+     * Each call sends one email: send() is not idempotent. Mail dispatched through the queue is delivered at least
+     * once, so the handler that calls send() de-duplicates on `$envelope->id`
+     * ({@see \Waffle\Commons\Contracts\Queue\MessageHandlerInterface}); the mailer never sees that id.
+     *
      * @throws MailerExceptionInterface When the transport refuses the email or cannot be reached.
      */
     public function send(Email $email): void;

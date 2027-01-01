@@ -9,23 +9,26 @@ use Waffle\Commons\Contracts\Telemetry\Enum\SpanKind;
 use Waffle\Commons\Contracts\Telemetry\Enum\SpanStatus;
 use WaffleTests\Commons\Contracts\AbstractTestCase;
 
+/**
+ * Both enums are closed: their case lists are OpenTelemetry's complete sets, frozen for v1.x.
+ */
 #[CoversClass(SpanKind::class)]
 #[CoversClass(SpanStatus::class)]
 final class SpanEnumTest extends AbstractTestCase
 {
     public function testSpanKindBackingValues(): void
     {
-        static::assertSame('internal', SpanKind::Internal->value);
-        static::assertSame('server', SpanKind::Server->value);
-        static::assertSame('client', SpanKind::Client->value);
-        static::assertSame('producer', SpanKind::Producer->value);
-        static::assertSame('consumer', SpanKind::Consumer->value);
+        static::assertSame(
+            ['internal', 'server', 'client', 'producer', 'consumer'],
+            array_map(static fn(SpanKind $kind): string => $kind->value, SpanKind::cases()),
+        );
     }
 
     public function testSpanStatusBackingValues(): void
     {
-        static::assertSame('unset', SpanStatus::Unset->value);
-        static::assertSame('ok', SpanStatus::Ok->value);
-        static::assertSame('error', SpanStatus::Error->value);
+        static::assertSame(
+            ['unset', 'ok', 'error'],
+            array_map(static fn(SpanStatus $status): string => $status->value, SpanStatus::cases()),
+        );
     }
 }

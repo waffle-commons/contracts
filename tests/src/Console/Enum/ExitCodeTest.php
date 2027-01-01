@@ -9,23 +9,18 @@ use WaffleTests\Commons\Contracts\AbstractTestCase;
 
 final class ExitCodeTest extends AbstractTestCase
 {
-    public function testSuccessIsTheOnlySuccessfulCode(): void
+    public function testSuccessIsZero(): void
     {
-        static::assertTrue(ExitCode::SUCCESS->isSuccess());
-        static::assertFalse(ExitCode::SUCCESS->isFailure());
-    }
-
-    public function testNonZeroCodesAreFailures(): void
-    {
-        static::assertFalse(ExitCode::FAILURE->isSuccess());
-        static::assertTrue(ExitCode::FAILURE->isFailure());
-        static::assertTrue(ExitCode::CONFIG->isFailure());
+        static::assertSame(0, ExitCode::SUCCESS->value);
+        static::assertSame(1, ExitCode::FAILURE->value);
     }
 
     public function testRawValuesFollowSysexits(): void
     {
-        static::assertSame(0, ExitCode::SUCCESS->value);
         static::assertSame(64, ExitCode::USAGE->value);
+        static::assertSame(65, ExitCode::DATA_ERR->value);
+        static::assertSame(66, ExitCode::NO_INPUT->value);
+        static::assertSame(77, ExitCode::NO_PERM->value);
         static::assertSame(78, ExitCode::CONFIG->value);
     }
 }

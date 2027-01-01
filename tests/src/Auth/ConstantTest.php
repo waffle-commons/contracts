@@ -16,6 +16,20 @@ final class ConstantTest extends AbstractTestCase
         self::assertSame('_auth_identity', Constant::REQUEST_ATTRIBUTE);
     }
 
+    public function testKeyDerivationLabelsNameOneVersionedPurposeEach(): void
+    {
+        // S-A04-03: a bridge peer derives the same per-purpose keys from the root secret.
+        self::assertSame('waffle-commons/auth/assertion/v1', Constant::ASSERTION_KEY_INFO);
+        self::assertSame('waffle-commons/auth/jwt-hs256/v1', Constant::JWT_KEY_INFO);
+        self::assertSame('waffle-commons/auth/oauth-transaction/v1', Constant::OAUTH_TRANSACTION_KEY_INFO);
+    }
+
+    public function testWebAuthnCeremonyHeaderIsStable(): void
+    {
+        // AUTH-01: browsers and both templates name the pending login ceremony under this header.
+        self::assertSame('X-Wfl-Webauthn-Ceremony', Constant::WEBAUTHN_CEREMONY_HEADER);
+    }
+
     public function testCryptographicFloorsMatchRfc021Mandates(): void
     {
         // RFC-021 §4.3: strict 5-second anti-replay window.
@@ -44,10 +58,8 @@ final class ConstantTest extends AbstractTestCase
         self::assertSame('X-Api-Key', Constant::API_KEY_HEADER);
     }
 
-    public function testOauthTransactionCookieIsShortLived(): void
+    public function testOauthTransactionIsShortLived(): void
     {
-        self::assertSame('WAFFLE_OAUTH_TX', Constant::OAUTH_TRANSACTION_COOKIE);
-
         // RFC-021 §4.5: ≤ 10 minutes — bounded replay window by design.
         self::assertSame(600, Constant::OAUTH_TRANSACTION_TTL);
     }

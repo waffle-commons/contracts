@@ -19,6 +19,10 @@ interface ResponseFactoryAwareInterface
     /**
      * Inject the PSR-17 response factory. Called by the dispatcher before the
      * controller action executes.
+     *
+     * The dispatcher calls it on every dispatch with the same factory, created at
+     * boot, so an implementation stores it and nothing else: the call is
+     * idempotent and leaves no per-request state.
      */
     public function setResponseFactory(ResponseFactoryInterface $responseFactory): void;
 }

@@ -24,7 +24,8 @@ interface RelationalConnectionPoolInterface extends ConnectionPoolInterface
      * shares one connection.
      *
      * @throws \Waffle\Commons\Contracts\Data\Exception\DatabaseExceptionInterface
-     *         When no healthy connection can be established.
+     *         When the pool is saturated or no healthy connection can be
+     *         established.
      */
     #[\Override]
     public function acquire(): PdoConnectionInterface;
@@ -42,13 +43,17 @@ interface RelationalConnectionPoolInterface extends ConnectionPoolInterface
      * Idempotent within a scope: a nested call returns the already-pinned lease.
      *
      * @throws \Waffle\Commons\Contracts\Data\Exception\DatabaseExceptionInterface
-     *         When no healthy connection can be established.
+     *         When the pool is saturated or no healthy connection can be
+     *         established.
      */
     public function beginRequestScope(): PdoConnectionInterface;
 
     /**
      * Close the request-scoped affinity and return the pinned connection to the
      * idle set. Safe to call when no scope is open (no-op).
+     *
+     * The caller commits or rolls back the transaction it began on the pinned
+     * lease before ending the scope; only reset() rolls back what is left.
      */
     public function endRequestScope(): void;
 }

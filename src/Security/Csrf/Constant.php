@@ -44,8 +44,8 @@ final class Constant
     public const string FORM_FIELD_NAME = '_csrf_token';
 
     /**
-     * PSR-7 ServerRequest attribute key under which the active CsrfTokenInterface
-     * instance is published by the middleware for downstream consumers.
+     * PSR-7 ServerRequest attribute key under which the CSRF middleware
+     * publishes the validated token id (a string) for downstream consumers.
      */
     public const string REQUEST_ATTRIBUTE = '_csrf_token';
 

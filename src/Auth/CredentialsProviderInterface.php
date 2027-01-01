@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Waffle\Commons\Contracts\Auth;
 
+use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\RequestExceptionInterface;
 use Psr\Http\Message\RequestInterface;
 
 /**
@@ -28,6 +30,11 @@ interface CredentialsProviderInterface
     /**
      * True when this provider is responsible for the request's target
      * (host allow-list match, case-insensitive). Never inspects credentials.
+     *
+     * @throws RequestExceptionInterface When the provider refuses to credential
+     *                                   this request (for example a plain-HTTP
+     *                                   request to a host allowed over https
+     *                                   only).
      */
     public function supports(RequestInterface $request): bool;
 
@@ -35,6 +42,14 @@ interface CredentialsProviderInterface
      * Returns a request carrying this provider's credentials. MUST be a
      * no-op when the target header is already present, and MAY be a no-op
      * when no credential material is available (e.g. anonymous context).
+     *
+     * Failures are PSR-18 exceptions, so they cross a client's `sendRequest()`
+     * and {@see \Waffle\Commons\Contracts\HttpClient\SettlingClientInterface::settleRequests()}
+     * as PSR-18 failures.
+     *
+     * @throws ClientExceptionInterface When the credentials cannot be obtained
+     *                                  or attached (for example a token
+     *                                  endpoint that fails).
      */
     public function apply(RequestInterface $request): RequestInterface;
 }

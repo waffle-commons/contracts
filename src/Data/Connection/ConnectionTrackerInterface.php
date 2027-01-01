@@ -15,6 +15,9 @@ use Waffle\Commons\Contracts\Service\ResettableInterface;
  * pool. At the end of the request a listener inspects {@see self::openConnections()};
  * any handle still open is reported as a leak.
  *
+ * `$id` is an opaque string prefixed with the handle's kind (`pdo:`, `redis:`,
+ * `stream:`), unique among the handles open in the request.
+ *
  * As a request-scoped ledger this MUST be reset between requests (hence the
  * {@see ResettableInterface} extension): the kernel clears it on `reset()` so no
  * connection id ever bleeds across requests in FrankenPHP resident-worker mode.
@@ -25,14 +28,14 @@ use Waffle\Commons\Contracts\Service\ResettableInterface;
 interface ConnectionTrackerInterface extends ResettableInterface
 {
     /**
-     * Record that a connection identified by {@param $id} has been opened/borrowed.
+     * Record that a connection identified by `$id` has been opened/borrowed.
      *
      * Re-reporting the same id is idempotent: the latest open wins.
      */
     public function trackOpen(string $id, ConnectionKind $kind): void;
 
     /**
-     * Record that the connection identified by {@param $id} has been closed/returned.
+     * Record that the connection identified by `$id` has been closed/returned.
      *
      * Closing an unknown or already-closed id is a no-op (fail-soft).
      */

@@ -20,24 +20,13 @@ namespace Waffle\Commons\Contracts\Data\Connection;
 interface ConnectionInterface
 {
     /**
-     * Category of the underlying driver handle (relational, Redis, stream).
-     */
-    public function kind(): ConnectionKind;
-
-    /**
      * Lightweight liveness probe.
      *
-     * Returns false when the underlying socket has dropped so the owning pool can
-     * cull and transparently re-establish the handle ("heal-on-lease") before it
-     * ever reaches a caller.
+     * Performs one round-trip on the handle. Returns false when the underlying
+     * socket has dropped so the owning pool can cull and transparently
+     * re-establish the handle ("heal-on-lease") before it ever reaches a caller.
+     *
+     * MUST NOT throw: any probe failure reports false.
      */
     public function isAlive(): bool;
-
-    /**
-     * Stable identity of the underlying handle.
-     *
-     * Two leases wrapping the same physical connection report the same id, so a
-     * connection can never be double-pooled or double-counted across the request.
-     */
-    public function id(): int;
 }

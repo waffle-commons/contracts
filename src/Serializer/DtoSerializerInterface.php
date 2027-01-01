@@ -57,7 +57,8 @@ interface DtoSerializerInterface
     /**
      * Writes a DTO as a JSON object.
      *
-     * @throws SerializerExceptionInterface When the object is not a DTO it handles.
+     * @throws SerializerExceptionInterface When the object is not a DTO it handles, or a value cannot be encoded (a
+     *                                      string that is not valid UTF-8).
      */
     public function serialize(object $dto): string;
 }

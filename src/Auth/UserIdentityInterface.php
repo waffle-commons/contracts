@@ -34,7 +34,7 @@ interface UserIdentityInterface
      * Scheme-specific extra claims (token claims, provider profile fields).
      * JSON-shaped data: values are scalars, nulls, or nested arrays thereof.
      *
-     * @var array<string, mixed>
+     * @var array<string, scalar|array|null>
      */
     public array $claims { get; }
 }

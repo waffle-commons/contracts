@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Waffle\Commons\Contracts\Security\Csrf\Exception;
 
 /**
- * Thrown when the request supplies a CSRF token that fails constant-time
- * comparison against the active token for the route's id.
+ * Thrown when the submitted CSRF token is malformed, expired, tampered with,
+ * or bound to another id or binding.
  *
  * Maps to HTTP 403 Forbidden when caught by the framework's error renderer.
  */

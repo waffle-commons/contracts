@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Waffle\Commons\Contracts\HttpClient;
 
+use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Message\ResponseInterface;
-use Throwable;
 use Waffle\Commons\Contracts\HttpClient\Enum\PromiseState;
 
 /**
@@ -19,7 +19,15 @@ use Waffle\Commons\Contracts\HttpClient\Enum\PromiseState;
  *
  * The callbacks are settle notifications, not a monadic chain: they observe the
  * outcome (for logging, buffering, side effects) and return nothing, keeping the
- * abstraction free of propagated `mixed` result types.
+ * abstraction free of an untyped result.
+ *
+ * Callbacks run once, in registration order, when the promise settles (inside {@see self::wait()} or the fan-out
+ * that drives it). A {@see self::then()} callback is never called on a rejected promise, nor a
+ * {@see self::catch()} callback on a fulfilled one. A callback must not throw: what it throws escapes from the
+ * call that settles the promise.
+ *
+ * A promise belongs to the request that made it: never keep one across requests. One never waited on releases
+ * its transfer when destroyed.
  */
 interface PromiseInterface
 {
@@ -44,7 +52,7 @@ interface PromiseInterface
      * Registering on an already-rejected promise invokes the callback
      * immediately. Returns the same promise for fluent registration.
      *
-     * @param callable(Throwable): void $onRejected
+     * @param callable(ClientExceptionInterface): void $onRejected
      */
     public function catch(callable $onRejected): self;
 
@@ -54,7 +62,7 @@ interface PromiseInterface
      * Drives the underlying transfer to completion if it has not already
      * settled.
      *
-     * @throws \Psr\Http\Client\ClientExceptionInterface When the request rejected.
+     * @throws ClientExceptionInterface When the request rejected.
      */
     public function wait(): ResponseInterface;
 }

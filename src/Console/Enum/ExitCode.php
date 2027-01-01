@@ -10,6 +10,8 @@ namespace Waffle\Commons\Contracts\Console\Enum;
  * `execute()` implementations may return either the raw `int` or `ExitCode::SUCCESS->value`.
  * The exit-code contract is "0 = success, non-zero = failure" — semantically distinct
  * non-zero codes help CI/CD pipelines branch on the failure category.
+ *
+ * An open enum (BC-POLICY.md): a 1.x minor may add a sysexits(3) case, so a `match` over it keeps a default arm.
  */
 enum ExitCode: int
 {
@@ -20,14 +22,4 @@ enum ExitCode: int
     case NO_INPUT = 66; // a required input file was missing
     case NO_PERM = 77; // insufficient permissions
     case CONFIG = 78; // configuration error
-
-    public function isSuccess(): bool
-    {
-        return $this === self::SUCCESS;
-    }
-
-    public function isFailure(): bool
-    {
-        return !$this->isSuccess();
-    }
 }
